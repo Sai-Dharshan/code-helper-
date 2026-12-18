@@ -74,7 +74,7 @@ function NameField({ value }: { value: string }) {
   const id = useId();
   return (
     <div>
-      <label htmlFor={id} className="text-sm font-medium text-stone-700">
+      <label htmlFor={id} className="block text-sm font-medium text-stone-700">
         Display name
       </label>
       <input
