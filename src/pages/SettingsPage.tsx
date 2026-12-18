@@ -1,13 +1,14 @@
-import { Check, Download, ExternalLink, Link2, Pencil, RotateCcw, Unlink, Upload } from 'lucide-react';
+import { Download, ExternalLink, Link2, Pencil, RotateCcw, Unlink, Upload } from 'lucide-react';
 import { useEffect, useId, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { PlatformIcon } from '../components/PlatformCard';
+import { ConnectModal } from '../components/ConnectModal';
+import { PlatformIcon } from '../components/platformDisplay';
 import { PageFrame } from '../components/shell/Shell';
 import { useToast } from '../components/Toast';
 import { SITE_NAME } from '../config';
 import { PLATFORM_ORDER, PLATFORMS, type PlatformId } from '../lib/platforms/meta';
 import { exportProgress, importProgress, resetProgress } from '../lib/progress';
-import { connectAccount, disconnectAccount, setDisplayName, useSettings, type AccountLink } from '../lib/settings';
+import { disconnectAccount, setDisplayName, useSettings, type AccountLink } from '../lib/settings';
 
 const btn =
   'inline-flex h-9 items-center gap-1.5 rounded-lg border border-line bg-white px-3 text-sm text-stone-700 transition-colors hover:border-stone-300 hover:text-ink';
@@ -44,8 +45,8 @@ export default function SettingsPage() {
                 key={id}
                 id={id}
                 account={settings.accounts[id]}
-                autoEdit={focusId === id}
-                onAutoEditDone={() => setSp({}, { replace: true })}
+                autoOpen={focusId === id}
+                onAutoOpenDone={() => setSp({}, { replace: true })}
               />
             ))}
           </ul>
@@ -95,53 +96,32 @@ function NameField({ value }: { value: string }) {
 function AccountRow({
   id,
   account,
-  autoEdit,
-  onAutoEditDone,
+  autoOpen,
+  onAutoOpenDone,
 }: {
   id: PlatformId;
   account?: AccountLink;
-  autoEdit: boolean;
-  onAutoEditDone: () => void;
+  autoOpen: boolean;
+  onAutoOpenDone: () => void;
 }) {
   const p = PLATFORMS[id];
   const toast = useToast();
-  const [editing, setEditing] = useState(autoEdit);
-  const [draft, setDraft] = useState(account?.username ?? '');
-  const input = useRef<HTMLInputElement>(null);
-  const rowRef = useRef<HTMLLIElement>(null);
-  const inputId = useId();
-  const hintId = useId();
+  const [open, setOpen] = useState(false);
 
-  // arriving from a dashboard "Connect" button: open this row's form
+  // arriving with ?connect=<id>: open this platform's dialog once
   useEffect(() => {
-    if (!autoEdit) return;
-    setEditing(true);
-    rowRef.current?.scrollIntoView({ block: 'center' });
-    onAutoEditDone();
-  }, [autoEdit]); // eslint-disable-line react-hooks/exhaustive-deps
-
-  useEffect(() => {
-    if (editing) input.current?.focus();
-  }, [editing]);
-
-  const trimmed = draft.trim();
-  const invalid = trimmed !== '' && !p.usernamePattern.test(trimmed);
-
-  const save = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (connectAccount(id, trimmed)) return; // returns an error message when invalid
-    setEditing(false);
-    toast(`${p.name} connected as @${trimmed}`);
-  };
+    if (!autoOpen) return;
+    setOpen(true);
+    onAutoOpenDone();
+  }, [autoOpen]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const disconnect = () => {
     disconnectAccount(id);
-    setDraft('');
     toast(`${p.name} disconnected`);
   };
 
   return (
-    <li ref={rowRef} id={`account-${id}`} className="py-4 first:pt-0 last:pb-0">
+    <li id={`account-${id}`} className="py-4 first:pt-0 last:pb-0">
       <div className="flex flex-wrap items-center gap-3">
         <PlatformIcon id={id} size="sm" />
         <div className="min-w-0 flex-1">
@@ -161,64 +141,24 @@ function AccountRow({
             <p className="text-sm text-stone-500">Not connected</p>
           )}
         </div>
-        {!editing && (
-          <div className="flex gap-2">
-            {account ? (
-              <>
-                <button
-                  type="button"
-                  className={btn}
-                  onClick={() => {
-                    setDraft(account.username);
-                    setEditing(true);
-                  }}
-                >
-                  <Pencil size={14} aria-hidden /> Edit <span className="sr-only">{p.name} username</span>
-                </button>
-                <button type="button" className={`${btn} text-rose-700 hover:border-rose-200 hover:text-rose-800`} onClick={disconnect}>
-                  <Unlink size={14} aria-hidden /> Disconnect <span className="sr-only">{p.name}</span>
-                </button>
-              </>
-            ) : (
-              <button type="button" className={primary} onClick={() => setEditing(true)}>
-                <Link2 size={14} aria-hidden /> Connect <span className="sr-only">{p.name}</span>
+        <div className="flex gap-2">
+          {account ? (
+            <>
+              <button type="button" className={btn} onClick={() => setOpen(true)}>
+                <Pencil size={14} aria-hidden /> Edit <span className="sr-only">{p.name} username</span>
               </button>
-            )}
-          </div>
-        )}
+              <button type="button" className={`${btn} text-rose-700 hover:border-rose-200 hover:text-rose-800`} onClick={disconnect}>
+                <Unlink size={14} aria-hidden /> Disconnect <span className="sr-only">{p.name}</span>
+              </button>
+            </>
+          ) : (
+            <button type="button" className={primary} onClick={() => setOpen(true)}>
+              <Link2 size={14} aria-hidden /> Connect <span className="sr-only">{p.name}</span>
+            </button>
+          )}
+        </div>
       </div>
-
-      {editing && (
-        <form onSubmit={save} className="mt-3 rounded-xl border border-line bg-stone-50 p-3 sm:ml-12" noValidate>
-          <label htmlFor={inputId} className="text-sm font-medium text-stone-700">
-            {p.name} username
-          </label>
-          <div className="mt-1.5 flex flex-wrap gap-2">
-            <input
-              ref={input}
-              id={inputId}
-              type="text"
-              value={draft}
-              onChange={(e) => setDraft(e.target.value)}
-              autoComplete="off"
-              autoCapitalize="none"
-              spellCheck={false}
-              aria-invalid={invalid}
-              aria-describedby={hintId}
-              className={`h-9 min-w-0 flex-1 rounded-lg border bg-white px-3 font-mono text-sm ${invalid ? 'border-rose-300' : 'border-line'}`}
-            />
-            <button type="submit" className={primary} disabled={!trimmed || invalid}>
-              <Check size={14} aria-hidden /> Save
-            </button>
-            <button type="button" className={btn} onClick={() => setEditing(false)}>
-              Cancel
-            </button>
-          </div>
-          <p id={hintId} className={`mt-1.5 text-xs ${invalid ? 'text-rose-700' : 'text-stone-500'}`} aria-live="polite">
-            {invalid ? `That doesn't look like a ${p.name} username. Use ${p.usernameHint}.` : `Your public handle: ${p.usernameHint}.`}
-          </p>
-        </form>
-      )}
+      <ConnectModal id={id} open={open} onClose={() => setOpen(false)} initialUsername={account?.username} />
     </li>
   );
 }

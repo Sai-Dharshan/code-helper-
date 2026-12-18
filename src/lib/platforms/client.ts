@@ -61,6 +61,11 @@ export function parseCache(raw: unknown): ProfileCache | null {
 
 export const profileCache = createStore<ProfileCache>(`${STORAGE_KEY}:platform-cache`, { v: 1, entries: {} }, parseCache);
 
+/** Store a profile just fetched elsewhere (the connect dialog's preview). */
+export function saveCachedProfile(id: PlatformId, username: string, profile: PlatformProfile) {
+  profileCache.update((c) => ({ ...c, entries: { ...c.entries, [id]: { username, savedAt: Date.now(), profile } } }));
+}
+
 export function clearCachedProfile(id: PlatformId) {
   profileCache.update((c) => {
     if (!c.entries[id]) return c;
@@ -120,7 +125,7 @@ export function usePlatformProfile<P extends PlatformId>(id: P, username: string
     fetchProfile(id, username, ctrl.signal).then(
       (profile) => {
         if (ctrl.signal.aborted) return;
-        profileCache.update((c) => ({ ...c, entries: { ...c.entries, [id]: { username, savedAt: Date.now(), profile } } }));
+        saveCachedProfile(id, username, profile);
         setState({ loading: false });
       },
       (e: unknown) => {

@@ -1,11 +1,15 @@
 import { ArrowRight, Coins, Flame, Trophy, type LucideIcon } from 'lucide-react';
-import { lazy, Suspense, useEffect } from 'react';
+import { lazy, Suspense, useEffect, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { PlatformCard } from '../components/PlatformCard';
 import { PageFrame } from '../components/shell/Shell';
 import { SITE_NAME } from '../config';
+import { getTopic } from '../content/topics';
 import { ACTIVE_TOPICS, PROBLEMS, getProblem } from '../lib/loadProblems';
+import { computePerformance, isEmpty, type PerformanceInput } from '../lib/performance';
+import { profileCache } from '../lib/platforms/client';
 import { PLATFORM_ORDER } from '../lib/platforms/meta';
+import type { PlatformProfile } from '../lib/platforms/types';
 import { useProgress } from '../lib/progress';
 import { firstName, useSettings } from '../lib/settings';
 import { points, streaks } from '../lib/streaks';
@@ -21,10 +25,31 @@ export default function DashboardPage() {
     document.title = `Dashboard · ${SITE_NAME}`;
   }, []);
 
-  const solved = PROBLEMS.filter((p) => progress.solved[p.slug]);
+  const solved = useMemo(() => PROBLEMS.filter((p) => progress.solved[p.slug]), [progress.solved]);
   const { current, max } = streaks(progress.activity ?? {});
   const name = firstName(settings.displayName);
   const connected = PLATFORM_ORDER.some((id) => settings.accounts[id]);
+  const cache = profileCache.use();
+
+  const performance = useMemo(() => {
+    // only profiles that belong to the usernames connected right now
+    const profiles: Partial<Record<string, PlatformProfile>> = {};
+    for (const id of PLATFORM_ORDER) {
+      const account = settings.accounts[id];
+      const entry = cache.entries[id];
+      if (account && entry && entry.username.toLowerCase() === account.username.toLowerCase()) profiles[id] = entry.profile;
+    }
+    const input: PerformanceInput = {
+      ...(profiles as Pick<PerformanceInput, 'leetcode' | 'codechef' | 'codeforces'>),
+      site: {
+        solved: solved.map((p) => ({ difficulty: p.difficulty, topics: p.topics.map((t) => getTopic(t).label) })),
+        activity: progress.activity ?? {},
+      },
+      today: new Date(),
+    };
+    return computePerformance(input);
+  }, [cache, settings.accounts, solved, progress.activity]);
+  const noData = isEmpty(performance);
 
   return (
     <PageFrame crumbs={[{ label: 'Dashboard' }]}>
@@ -77,13 +102,17 @@ export default function DashboardPage() {
             <h2 id="perf-heading" className="text-[15px] font-semibold">
               Performance Overview
             </h2>
-            {!connected && <span className="text-xs text-stone-500">No data yet</span>}
+            {noData && <span className="text-xs text-stone-500">No data yet</span>}
           </div>
           <Suspense fallback={<div className="mt-3 h-[300px] animate-pulse rounded-xl bg-stone-50" aria-busy="true" />}>
-            <PerformanceChart scores={null} />
+            <PerformanceChart performance={performance} />
           </Suspense>
           <p className="mt-3 rounded-lg bg-stone-50 px-3 py-2 text-center text-xs text-stone-600">
-            {connected ? 'Scores appear once your stats load.' : 'Connect an account to fill this in.'}
+            {noData
+              ? connected
+                ? 'Scores appear once your stats load.'
+                : 'Connect an account to fill this in.'
+              : 'Hover or focus an axis to see how it is worked out.'}
           </p>
         </section>
       </div>

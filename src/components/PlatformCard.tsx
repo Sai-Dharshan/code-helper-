@@ -1,170 +1,23 @@
-import { ChartColumn, ChefHat, CodeXml, ExternalLink, Link2, RefreshCw, TriangleAlert, type LucideIcon } from 'lucide-react';
-import { useId, type ReactNode } from 'react';
-import { Link } from 'react-router-dom';
+import { ExternalLink, Link2, RefreshCw, TriangleAlert } from 'lucide-react';
+import { useState } from 'react';
 import { timeAgo, usePlatformProfile, type ApiError } from '../lib/platforms/client';
 import { PLATFORMS, type PlatformId } from '../lib/platforms/meta';
 import type { PlatformProfile } from '../lib/platforms/types';
 import type { AccountLink } from '../lib/settings';
+import { ConnectModal } from './ConnectModal';
+import { PlatformIcon, StatsPanel, statsFor, subtitle } from './platformDisplay';
 
-const ICONS: Record<PlatformId, LucideIcon> = { leetcode: CodeXml, codechef: ChefHat, codeforces: ChartColumn };
+export { PlatformIcon } from './platformDisplay';
 
-/** The platform's icon on its tinted tile. */
-export function PlatformIcon({ id, size = 'md' }: { id: PlatformId; size?: 'sm' | 'md' }) {
-  const Icon = ICONS[id];
-  const p = PLATFORMS[id];
-  return (
-    <span
-      className={`flex shrink-0 items-center justify-center rounded-xl ${size === 'md' ? 'h-11 w-11' : 'h-9 w-9'}`}
-      style={{ backgroundColor: p.tint, color: p.color }}
-      aria-hidden
-    >
-      <Icon size={size === 'md' ? 20 : 17} strokeWidth={2.1} />
-    </span>
-  );
-}
-
-/* ------------------------------------------------------------------ */
-/*  What each platform shows                                           */
-/* ------------------------------------------------------------------ */
-
-interface Stat {
-  label: string;
-  value: number | null;
-  /** Shown on hover/focus of the value. */
-  tip?: string;
-  /** Ratings read as plain numbers (1543), counts and ranks get separators. */
-  plain?: boolean;
-}
-
-const fmt = (n: number) => n.toLocaleString('en-US');
-const titleCase = (s: string) => s.replace(/\b\w/g, (c) => c.toUpperCase());
-
-function statsFor(profile: PlatformProfile): [Stat, Stat, Stat] {
-  switch (profile.platform) {
-    case 'leetcode': {
-      const s = profile.stats;
-      const d = s.solvedByDifficulty;
-      return [
-        { label: 'Solved', value: s.solved, tip: d ? `Easy ${fmt(d.easy)} · Medium ${fmt(d.medium)} · Hard ${fmt(d.hard)}` : undefined },
-        { label: 'Contest rating', value: s.contestRating, plain: true },
-        { label: 'Global rank', value: s.contestGlobalRank },
-      ];
-    }
-    case 'codechef':
-      return [
-        { label: 'Solved', value: profile.stats.solved },
-        { label: 'Country rank', value: profile.stats.countryRank, tip: profile.stats.country ?? undefined },
-        { label: 'Global rank', value: profile.stats.globalRank },
-      ];
-    case 'codeforces':
-      return [
-        { label: 'Rating', value: profile.stats.rating, plain: true },
-        { label: 'Max rating', value: profile.stats.maxRating, plain: true, tip: profile.stats.maxRank ? titleCase(profile.stats.maxRank) : undefined },
-        { label: 'Solved', value: profile.stats.solved },
-      ];
-  }
-}
-
-/** Text colours per Codeforces rank, darkened from the official ones for contrast. */
-const CF_RANK_COLOR: [RegExp, string][] = [
-  [/grandmaster/, 'text-red-700'],
-  [/master/, 'text-orange-700'],
-  [/candidate/, 'text-purple-700'],
-  [/expert/, 'text-blue-700'],
-  [/specialist/, 'text-cyan-700'],
-  [/pupil/, 'text-green-700'],
-];
-
-/** The line under the username: CodeChef stars + rating, Codeforces rank, LeetCode top %. */
-function subtitle(profile: PlatformProfile): ReactNode {
-  switch (profile.platform) {
-    case 'codechef': {
-      const { stars, rating } = profile.stats;
-      if (stars === null && rating === null) return null;
-      return (
-        <span className="font-medium text-purple-700">
-          {stars !== null && `${stars}★`}
-          {stars !== null && rating !== null && ' · '}
-          {rating !== null && rating}
-        </span>
-      );
-    }
-    case 'codeforces': {
-      const rank = profile.stats.rank;
-      if (!rank) return <span className="text-stone-500">Unrated</span>;
-      const color = CF_RANK_COLOR.find(([re]) => re.test(rank))?.[1] ?? 'text-stone-600';
-      return <span className={`font-medium ${color}`}>{titleCase(rank)}</span>;
-    }
-    case 'leetcode': {
-      const top = profile.stats.contestTopPercent;
-      return top !== null ? <span className="font-medium text-orange-700">Top {top}% in contests</span> : null;
-    }
-  }
-}
-
-/* ------------------------------------------------------------------ */
-/*  Card                                                               */
-/* ------------------------------------------------------------------ */
-
-function Tip({ text, children }: { text?: string; children: ReactNode }) {
-  const id = useId();
-  if (!text) return <>{children}</>;
-  return (
-    <span className="group relative inline-flex cursor-help rounded" tabIndex={0} aria-describedby={id}>
-      {children}
-      <span
-        id={id}
-        role="tooltip"
-        className="pointer-events-none absolute bottom-full left-1/2 z-20 mb-2 -translate-x-1/2 whitespace-nowrap rounded-md bg-ink px-2 py-1 font-sans text-[11px] font-normal text-white opacity-0 shadow-lg transition-opacity group-hover:opacity-100 group-focus:opacity-100"
-      >
-        {text}
-      </span>
-    </span>
-  );
-}
-
-function StatsPanel({ stats, loading }: { stats?: [Stat, Stat, Stat]; loading: boolean }) {
-  const cells: Stat[] = stats ?? [
-    { label: '', value: null },
-    { label: '', value: null },
-    { label: '', value: null },
-  ];
-  return (
-    <dl className="grid grid-cols-3 divide-x divide-stone-200 py-3.5" aria-busy={loading && !stats}>
-      {cells.map((s, i) => (
-        <div key={s.label || i} className="flex min-w-0 flex-col-reverse items-center gap-1 px-2 text-center">
-          <dt className="text-[11px] leading-tight text-stone-500">{s.label || <span className="block h-3 w-14 animate-pulse rounded bg-stone-200" />}</dt>
-          <dd className="font-mono text-lg font-semibold leading-none">
-            {!stats ? (
-              <span className={`block h-[18px] w-12 rounded bg-stone-200 ${loading ? 'animate-pulse' : ''}`} aria-hidden />
-            ) : s.value === null ? (
-              <>
-                <span aria-hidden className="text-stone-500">
-                  —
-                </span>
-                <span className="sr-only">not available</span>
-              </>
-            ) : (
-              <Tip text={s.tip}>
-                <span className={`tabular-nums ${s.tip ? 'underline decoration-stone-300 decoration-dotted underline-offset-4' : ''}`}>{s.plain ? s.value : fmt(s.value)}</span>
-              </Tip>
-            )}
-          </dd>
-        </div>
-      ))}
-    </dl>
-  );
-}
-
-function ErrorPanel({ id, error, onRetry }: { id: PlatformId; error: ApiError; onRetry: () => void }) {
+function ErrorPanel({ error, onRetry, onEdit }: { error: ApiError; onRetry: () => void; onEdit: () => void }) {
   const notFound = error.code === 'USER_NOT_FOUND';
   return (
     <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 px-4 py-3.5" role="alert">
       <p className="min-w-0 text-sm font-medium text-rose-700">{notFound ? 'User not found' : error.message}</p>
       {notFound ? (
-        <Link to={`/settings?connect=${id}`} className="shrink-0 text-sm font-medium text-ink underline underline-offset-2">
+        <button type="button" onClick={onEdit} className="shrink-0 text-sm font-medium text-ink underline underline-offset-2">
           Edit username
-        </Link>
+        </button>
       ) : (
         <button type="button" onClick={onRetry} className="shrink-0 text-sm font-medium text-ink underline underline-offset-2">
           Try again
@@ -189,6 +42,7 @@ export function PlatformCard({ id, account }: { id: PlatformId; account?: Accoun
   const p = PLATFORMS[id];
   const headingId = `platform-${id}`;
   const { profile, loading, error, refresh } = usePlatformProfile(id, account?.username);
+  const [connecting, setConnecting] = useState(false);
   const showError = !!error && (error.code === 'USER_NOT_FOUND' || !profile);
   const sub = profile && !showError ? subtitle(profile) : null;
 
@@ -224,7 +78,7 @@ export function PlatformCard({ id, account }: { id: PlatformId; account?: Accoun
             Add your {p.name} username to see your {p.statsBlurb} here.
           </p>
         ) : showError && error ? (
-          <ErrorPanel id={id} error={error} onRetry={refresh} />
+          <ErrorPanel error={error} onRetry={refresh} onEdit={() => setConnecting(true)} />
         ) : (
           <StatsPanel stats={profile ? statsFor(profile) : undefined} loading={loading} />
         )}
@@ -256,16 +110,18 @@ export function PlatformCard({ id, account }: { id: PlatformId; account?: Accoun
         ) : (
           <>
             <span className="text-xs text-stone-500">Public username only, no password</span>
-            <Link
-              to={`/settings?connect=${id}`}
+            <button
+              type="button"
+              onClick={() => setConnecting(true)}
               className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-lg bg-ink px-3 text-sm font-medium text-white transition-colors hover:bg-stone-800"
             >
               <Link2 size={14} aria-hidden /> Connect
               <span className="sr-only">{p.name}</span>
-            </Link>
+            </button>
           </>
         )}
       </div>
+      <ConnectModal id={id} open={connecting} onClose={() => setConnecting(false)} initialUsername={account?.username} />
     </article>
   );
 }
