@@ -81,13 +81,13 @@ export function ProblemsDrawer({ open, onClose, currentSlug }: { open: boolean; 
         <div className="flex shrink-0 gap-2 border-b border-line px-4 py-3">
           <label className="relative flex-1">
             <span className="sr-only">Search problems</span>
-            <Search size={14} className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-stone-400" aria-hidden />
+            <Search size={14} className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-stone-500" aria-hidden />
             <input
               ref={searchRef}
               value={q}
               onChange={(e) => setQ(e.target.value)}
               placeholder="Search"
-              className="h-9 w-full rounded-lg border border-line bg-white pl-8 pr-2 text-sm placeholder:text-stone-400 focus:border-stone-400"
+              className="h-9 w-full rounded-lg border border-line bg-white pl-8 pr-2 text-sm placeholder:text-stone-500 focus:border-stone-400"
             />
           </label>
           <label>

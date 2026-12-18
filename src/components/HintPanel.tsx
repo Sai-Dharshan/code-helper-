@@ -175,11 +175,11 @@ function IntuitionBody({ hint, approach }: { hint: IntuitionHint; approach: Appr
 
       <div className="mt-5 grid gap-4 sm:grid-cols-2">
         <div className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-4">
-          <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-rose-600">
+          <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-rose-700">
             <Clock size={14} aria-hidden /> Time
           </p>
           <p className="mt-1.5 font-mono text-2xl font-medium text-rose-700">{formatComplexity(approach.time.value)}</p>
-          <Md inline className="mt-1 block text-xs leading-relaxed text-rose-600">
+          <Md inline className="mt-1 block text-xs leading-relaxed text-rose-700">
             {approach.time.note}
           </Md>
         </div>
@@ -255,7 +255,7 @@ function WalkthroughBody({ hint, color }: { hint: WalkthroughHint; color: string
           <tbody>
             {hint.rows.map((row, r) => (
               <tr key={r} className="border-t border-line align-top">
-                <td className="px-3 py-2.5 font-mono text-xs text-stone-400">{r + 1}</td>
+                <td className="px-3 py-2.5 font-mono text-xs text-stone-500">{r + 1}</td>
                 {row.cells.map((cell, c) => {
                   const hot = row.highlight?.includes(c);
                   return (

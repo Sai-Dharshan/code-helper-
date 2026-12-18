@@ -104,14 +104,14 @@ export default function ProblemListPage({ lockedTopic }: { lockedTopic?: TopicSt
         <div className="flex flex-wrap items-center gap-2">
           <label className="relative min-w-[200px] flex-1">
             <span className="sr-only">Search by title, LeetCode number or topic</span>
-            <Search size={15} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-stone-400" aria-hidden />
+            <Search size={15} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-stone-500" aria-hidden />
             <input
               ref={searchRef}
               type="search"
               value={filters.q}
               onChange={(e) => setFilters({ q: e.target.value })}
               placeholder="Search title, LeetCode # or topic"
-              className="h-9 w-full rounded-lg border border-line bg-white pl-9 pr-9 text-sm placeholder:text-stone-400 focus:border-stone-400"
+              className="h-9 w-full rounded-lg border border-line bg-white pl-9 pr-9 text-sm placeholder:text-stone-500 focus:border-stone-400"
             />
             <span className="kbd pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2" aria-hidden>
               /
@@ -224,7 +224,7 @@ export default function ProblemListPage({ lockedTopic }: { lockedTopic?: TopicSt
                 >
                   <span className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: topic.color }} aria-hidden />
                   {topic.label}
-                  <span className={on ? 'text-white/60' : 'text-stone-400'}>({count})</span>
+                  <span className={on ? 'text-white/60' : 'text-stone-500'}>({count})</span>
                 </button>
               );
             })}
@@ -264,7 +264,7 @@ export default function ProblemListPage({ lockedTopic }: { lockedTopic?: TopicSt
               <h2 id={`group-${g.topic.id}`} className="mb-2 flex items-center gap-2 text-sm font-medium">
                 <span className="h-2 w-2 rounded-full" style={{ backgroundColor: g.topic.color }} aria-hidden />
                 {g.topic.label}
-                <span className="font-normal text-stone-400">{g.problems.length}</span>
+                <span className="font-normal text-stone-500">{g.problems.length}</span>
               </h2>
               <ProblemRows problems={g.problems} />
             </section>
@@ -287,12 +287,12 @@ function ProblemRows({ problems }: { problems: ProblemSummary[] }) {
         const extra = p.topics.length - 3;
         return (
           <li key={p.slug} className="group flex items-center gap-3 px-3 py-3 transition-colors hover:bg-stone-50/80 sm:px-4">
-            <span className="w-7 shrink-0 text-right font-mono text-xs text-stone-400">{p.order}</span>
+            <span className="w-7 shrink-0 text-right font-mono text-xs text-stone-500">{p.order}</span>
             <div className="min-w-0 flex-1">
               <Link to={`/problems/${p.slug}`} className="rounded text-[14px] font-medium text-ink hover:underline">
                 {p.title}
               </Link>
-              {p.leetcodeNumber && <span className="ml-2 font-mono text-[11px] text-stone-400">LC {p.leetcodeNumber}</span>}
+              {p.leetcodeNumber && <span className="ml-2 font-mono text-[11px] text-stone-500">LC {p.leetcodeNumber}</span>}
               <div className="mt-1 flex flex-wrap gap-1 lg:hidden">
                 {p.topics.slice(0, 3).map((t) => (
                   <TopicChip key={t} id={t} />
@@ -304,7 +304,7 @@ function ProblemRows({ problems }: { problems: ProblemSummary[] }) {
                 <TopicChip key={t} id={t} />
               ))}
               {extra > 0 && (
-                <span className="text-[11px] text-stone-400" title={p.topics.slice(3).join(', ')}>
+                <span className="text-[11px] text-stone-500" title={p.topics.slice(3).join(', ')}>
                   +{extra}
                 </span>
               )}
@@ -349,7 +349,7 @@ function Dashboard({ solved }: { solved: number }) {
           <span className="text-[13px] text-stone-600">Solved</span>
           <span className="font-mono text-sm">
             <span className="text-lg font-semibold text-ink">{solved}</span>
-            <span className="text-stone-400"> / {PROBLEMS.length}</span>
+            <span className="text-stone-500"> / {PROBLEMS.length}</span>
           </span>
         </div>
         <div className="h-1.5 overflow-hidden rounded-full bg-stone-100" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label="Problems solved">
@@ -379,7 +379,7 @@ function Dashboard({ solved }: { solved: number }) {
                 <Link to={`/topics/${topic.id}`} className="group block rounded">
                   <span className="flex items-center justify-between text-xs">
                     <span className="truncate text-stone-700 group-hover:text-ink">{topic.label}</span>
-                    <span className="font-mono text-[10px] text-stone-400">
+                    <span className="font-mono text-[10px] text-stone-500">
                       {done}/{slugs.length}
                     </span>
                   </span>

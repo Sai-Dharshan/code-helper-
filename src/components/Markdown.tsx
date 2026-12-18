@@ -7,8 +7,8 @@ import remarkGfm from 'remark-gfm';
 
 const blockComponents: Components = {
   p: ({ children }) => <p className="[&:not(:first-child)]:mt-3">{children}</p>,
-  ul: ({ children }) => <ul className="mt-2 list-disc space-y-1 pl-5 marker:text-stone-400">{children}</ul>,
-  ol: ({ children }) => <ol className="mt-2 list-decimal space-y-1 pl-5 marker:text-stone-400">{children}</ol>,
+  ul: ({ children }) => <ul className="mt-2 list-disc space-y-1 pl-5 marker:text-stone-500">{children}</ul>,
+  ol: ({ children }) => <ol className="mt-2 list-decimal space-y-1 pl-5 marker:text-stone-500">{children}</ol>,
   strong: ({ children }) => <strong className="font-semibold text-current">{children}</strong>,
   a: ({ children, href }) => (
     <a href={href} target="_blank" rel="noreferrer" className="underline decoration-stone-300 underline-offset-2 hover:decoration-current">

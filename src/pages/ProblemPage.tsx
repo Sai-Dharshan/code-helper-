@@ -31,7 +31,7 @@ export default function ProblemPage() {
   const problem = getProblem(slug);
   if (!problem) {
     return (
-      <main className="px-4">
+      <main id="main" className="px-4">
         <NotFound what="problem" />
       </main>
     );
@@ -83,6 +83,7 @@ function ProblemView({ problem }: { problem: ProblemSummary }) {
   return (
     <div className="min-h-screen">
       <TopBar problem={problem} prev={prev} next={next} onOpenDrawer={() => setDrawerOpen(true)} />
+      <main id="main">
       {problem.isStub ? (
         <StubBody problem={problem} />
       ) : full.problem && !full.problem.isStub ? (
@@ -92,6 +93,7 @@ function ProblemView({ problem }: { problem: ProblemSummary }) {
       ) : (
         <LoadingBody />
       )}
+      </main>
       <ProblemsDrawer open={drawerOpen} onClose={() => setDrawerOpen(false)} currentSlug={problem.slug} />
     </div>
   );
@@ -141,6 +143,7 @@ function TopBar({
           <Link
             to={prev ? `/problems/${prev.slug}` : '#'}
             aria-disabled={!prev}
+            tabIndex={prev ? undefined : -1}
             className={`${iconBtn} max-sm:hidden`}
             aria-label={prev ? `Previous problem: ${prev.title}` : 'No previous problem'}
             title={prev ? `#${prev.order} ${prev.title}  [` : undefined}
@@ -150,6 +153,7 @@ function TopBar({
           <Link
             to={next ? `/problems/${next.slug}` : '#'}
             aria-disabled={!next}
+            tabIndex={next ? undefined : -1}
             className={`${iconBtn} max-sm:hidden`}
             aria-label={next ? `Next problem: ${next.title}` : 'No next problem'}
             title={next ? `#${next.order} ${next.title}  ]` : undefined}
@@ -163,7 +167,7 @@ function TopBar({
             title="All problems  /"
           >
             <List size={15} aria-hidden />
-            <span className="hidden md:inline">All problems</span>
+            <span className="hidden lg:inline">All problems</span>
           </button>
           <button
             type="button"
@@ -357,7 +361,7 @@ function CardHeader({ title, open, onToggle, controls }: { title: string; open: 
         <span className="h-4 w-[3px] rounded-full bg-ink" aria-hidden />
         <span className="text-[15px] font-medium">{title}</span>
       </span>
-      <ChevronRight size={16} className={`text-stone-400 transition-transform ${open ? 'rotate-90' : ''}`} aria-hidden />
+      <ChevronRight size={16} className={`text-stone-500 transition-transform ${open ? 'rotate-90' : ''}`} aria-hidden />
     </button>
   );
 }
@@ -393,7 +397,7 @@ function ProblemCard({ problem }: { problem: FullProblem }) {
 
           <div className="mt-4 border-t border-line pt-3">
             <h2 className="text-[13px] font-medium text-ink">Constraints</h2>
-            <ul className="mt-1.5 list-disc space-y-1 pl-5 text-xs text-stone-600 marker:text-stone-400">
+            <ul className="mt-1.5 list-disc space-y-1 pl-5 text-xs text-stone-600 marker:text-stone-500">
               {problem.constraints.map((c, i) => (
                 <li key={i}>
                   <Md inline>{prettyMath(c)}</Md>
@@ -451,7 +455,7 @@ function RelatedCard({ problem }: { problem: Pick<ProblemSummary, 'slug' | 'topi
             to={`/problems/${r.slug}`}
             className="inline-flex items-center gap-1.5 rounded-full border border-line bg-white px-2.5 py-1 text-xs text-stone-700 transition-colors hover:border-stone-300 hover:text-ink"
           >
-            <span className="font-mono text-[10px] text-stone-400">#{r.order}</span>
+            <span className="font-mono text-[10px] text-stone-500">#{r.order}</span>
             {r.title}
           </Link>
         ))}

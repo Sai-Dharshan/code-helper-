@@ -26,7 +26,7 @@ export function CompareView({ problem, onPick }: { problem: FullProblem; onPick:
         <p className="flex items-center gap-2 text-xs font-medium uppercase tracking-eyebrow text-pick-gold">
           <Trophy size={15} aria-hidden /> Editor's pick
           {pickIndex >= 0 && (
-            <span className="normal-case tracking-normal text-stone-400">· {problem.approaches[pickIndex].name}</span>
+            <span className="normal-case tracking-normal text-stone-500">· {problem.approaches[pickIndex].name}</span>
           )}
         </p>
         <h3 id="editors-pick" className="mt-2.5 text-2xl font-semibold tracking-tight sm:text-[26px]">

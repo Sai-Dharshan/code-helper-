@@ -48,7 +48,7 @@ export function CodeBlock({ code, lang }: { code: string; lang: CodeLang }) {
 
   const ready = html?.key === key;
   return (
-    <div className="scrollbar-thin relative overflow-x-auto rounded-xl border border-line bg-[#FCFCFB] px-4 py-4 font-mono text-[13px] leading-6">
+    <div className="scrollbar-thin relative overflow-x-auto rounded-xl border border-line bg-white px-4 py-4 font-mono text-[13px] leading-6">
       {ready ? (
         // Shiki escapes the source; the input is our own reviewed content.
         <div className="shiki-host" dangerouslySetInnerHTML={{ __html: html.html }} />

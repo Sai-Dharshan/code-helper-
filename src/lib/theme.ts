@@ -18,7 +18,7 @@ export function withAlpha(hex: string, alpha: number): string {
 export const DIFFICULTY_CLASSES: Record<Difficulty, string> = {
   Easy: 'border-emerald-300 bg-emerald-50 text-emerald-700',
   Medium: 'border-amber-300 bg-amber-50 text-amber-700',
-  Hard: 'border-rose-300 bg-rose-50 text-rose-600',
+  Hard: 'border-rose-300 bg-rose-50 text-rose-700',
 };
 
 export const DIFFICULTY_DOT: Record<Difficulty, string> = {
