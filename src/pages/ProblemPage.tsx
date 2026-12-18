@@ -342,15 +342,15 @@ function ProblemCard({ problem }: { problem: FullProblem }) {
 
           <div className="mt-4 space-y-3">
             {problem.examples.map((ex, i) => (
-              <div key={i} className="rounded-lg border border-line bg-stone-50/70 px-3 py-3 font-mono text-[12.5px] leading-relaxed">
+              <div key={i} className="rounded-lg border border-line bg-stone-50/70 px-3 py-3 font-mono text-[12.5px] leading-relaxed [overflow-wrap:anywhere]">
                 <p className="font-sans text-[11px] uppercase tracking-wider text-stone-500">Example {i + 1}</p>
                 <p className="mt-1">
                   <span className="text-stone-500">Input: </span>
-                  <span className="text-ink">{ex.input}</span>
+                  <span className="whitespace-pre-wrap text-ink">{ex.input}</span>
                 </p>
                 <p>
                   <span className="text-stone-500">Output: </span>
-                  <span className="text-emerald-700">{ex.output}</span>
+                  <span className="whitespace-pre-wrap text-emerald-700">{ex.output}</span>
                 </p>
                 {ex.explanation && (
                   <Md className="mt-1 text-stone-500 [&_code]:bg-transparent [&_code]:px-0">{ex.explanation}</Md>
