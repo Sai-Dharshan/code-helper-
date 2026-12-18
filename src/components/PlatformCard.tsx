@@ -1,5 +1,5 @@
 import { ExternalLink, Link2, RefreshCw, TriangleAlert } from 'lucide-react';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { timeAgo, usePlatformProfile, type ApiError } from '../lib/platforms/client';
 import { PLATFORMS, type PlatformId } from '../lib/platforms/meta';
 import type { PlatformProfile } from '../lib/platforms/types';
@@ -43,6 +43,16 @@ export function PlatformCard({ id, account }: { id: PlatformId; account?: Accoun
   const headingId = `platform-${id}`;
   const { profile, loading, error, refresh } = usePlatformProfile(id, account?.username);
   const [connecting, setConnecting] = useState(false);
+  const refreshButton = useRef<HTMLButtonElement>(null);
+  const connectButton = useRef<HTMLButtonElement>(null);
+  // after the dialog closes, the button that opened it may be gone (Connect → stats)
+  const closeDialog = () => {
+    setConnecting(false);
+    requestAnimationFrame(() => {
+      if (document.activeElement && document.activeElement !== document.body) return;
+      (refreshButton.current ?? connectButton.current)?.focus();
+    });
+  };
   const showError = !!error && (error.code === 'USER_NOT_FOUND' || !profile);
   const sub = profile && !showError ? subtitle(profile) : null;
 
@@ -97,6 +107,7 @@ export function PlatformCard({ id, account }: { id: PlatformId; account?: Accoun
               <span className="truncate">{footerText(loading, profile, error, showError)}</span>
             </span>
             <button
+              ref={refreshButton}
               type="button"
               onClick={refresh}
               disabled={loading}
@@ -111,6 +122,7 @@ export function PlatformCard({ id, account }: { id: PlatformId; account?: Accoun
           <>
             <span className="text-xs text-stone-500">Public username only, no password</span>
             <button
+              ref={connectButton}
               type="button"
               onClick={() => setConnecting(true)}
               className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-lg bg-ink px-3 text-sm font-medium text-white transition-colors hover:bg-stone-800"
@@ -121,7 +133,7 @@ export function PlatformCard({ id, account }: { id: PlatformId; account?: Accoun
           </>
         )}
       </div>
-      <ConnectModal id={id} open={connecting} onClose={() => setConnecting(false)} initialUsername={account?.username} />
+      <ConnectModal id={id} open={connecting} onClose={closeDialog} initialUsername={account?.username} />
     </article>
   );
 }

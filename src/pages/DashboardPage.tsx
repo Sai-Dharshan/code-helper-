@@ -1,6 +1,7 @@
 import { ArrowRight, Coins, Flame, Trophy, type LucideIcon } from 'lucide-react';
 import { lazy, Suspense, useEffect, useMemo } from 'react';
 import { Link } from 'react-router-dom';
+import { ErrorBoundary } from '../components/ErrorBoundary';
 import { PlatformCard } from '../components/PlatformCard';
 import { PageFrame } from '../components/shell/Shell';
 import { SITE_NAME } from '../config';
@@ -104,9 +105,11 @@ export default function DashboardPage() {
             </h2>
             {noData && <span className="text-xs text-stone-500">No data yet</span>}
           </div>
-          <Suspense fallback={<div className="mt-3 h-[300px] animate-pulse rounded-xl bg-stone-50" aria-busy="true" />}>
-            <PerformanceChart performance={performance} />
-          </Suspense>
+          <ErrorBoundary compact what="the chart">
+            <Suspense fallback={<div className="mt-3 h-[300px] animate-pulse rounded-xl bg-stone-50" aria-busy="true" />}>
+              <PerformanceChart performance={performance} />
+            </Suspense>
+          </ErrorBoundary>
           <p className="mt-3 rounded-lg bg-stone-50 px-3 py-2 text-center text-xs text-stone-600">
             {noData
               ? connected

@@ -2,6 +2,7 @@ import { ChevronRight, PanelLeft } from 'lucide-react';
 import { createContext, Fragment, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Link, Outlet, useLocation } from 'react-router-dom';
 import { setSidebarCollapsed, useSettings } from '../../lib/settings';
+import { ErrorBoundary } from '../ErrorBoundary';
 import { MobileSidebar, Sidebar } from './Sidebar';
 
 /* The sidebar is a column from md up; below that it is a slide-over. */
@@ -36,7 +37,9 @@ export function AppShell() {
         <Sidebar collapsed={sidebarCollapsed} />
         <MobileSidebar open={mobileOpen} onClose={() => setMobileOpen(false)} />
         <div className="min-w-0 flex-1">
-          <Outlet />
+          <ErrorBoundary resetKey={pathname}>
+            <Outlet />
+          </ErrorBoundary>
         </div>
       </div>
     </ShellContext.Provider>

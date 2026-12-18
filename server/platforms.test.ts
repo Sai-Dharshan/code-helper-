@@ -296,6 +296,16 @@ describe('request handler', () => {
     expect([odd.status, (await odd.json()).error.code]).toEqual([502, 'PARSE_CHANGED']);
   });
 
+  it("reads the username from Vercel's rewritten form too", async () => {
+    const fetcher = vi.fn(async () => profile);
+    for (const url of ['https://x.vercel.app/api/codeforces/tourist', 'https://x.vercel.app/api/codeforces/%5Bhandle%5D?handle=tourist', 'https://x.vercel.app/api/codeforces/[handle]?handle=tourist']) {
+      expect((await handleProfileRequest('codeforces', new Request(url), fetcher)).status, url).toBe(200);
+    }
+    expect(fetcher.mock.calls.map((c) => (c as unknown[])[0])).toEqual(['tourist', 'tourist', 'tourist']);
+    const missing = await handleProfileRequest('codeforces', new Request('https://x.vercel.app/api/codeforces/[handle]'), fetcher);
+    expect(missing.status).toBe(400);
+  });
+
   it('only answers GET and HEAD', async () => {
     const r = await handleProfileRequest('codechef', new Request('https://site.example/api/codechef/someone', { method: 'POST' }), vi.fn());
     expect(r.status).toBe(405);

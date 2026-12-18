@@ -83,7 +83,8 @@ export async function fetchProfile<P extends PlatformId>(id: P, username: string
     res = await fetch(`/api/${id}/${encodeURIComponent(username)}`, { signal, headers: { Accept: 'application/json' } });
   } catch (e) {
     if ((e as Error).name === 'AbortError') throw e;
-    throw new ApiError('UPSTREAM_DOWN', 'Could not reach the stats service. Check your connection.');
+    const offline = typeof navigator !== 'undefined' && navigator.onLine === false;
+    throw new ApiError('UPSTREAM_DOWN', offline ? "You're offline." : 'Could not reach the stats service. Check your connection.');
   }
   let body: unknown;
   try {

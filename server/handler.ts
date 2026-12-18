@@ -35,15 +35,23 @@ export function errorResponse(code: ApiErrorCode, message: string): Response {
   return json(STATUS[code], body, cache, code === 'RATE_LIMITED' ? { 'Retry-After': '60' } : {});
 }
 
-/** The last path segment of `/api/<platform>/<username>`, decoded. */
+/**
+ * The username from `/api/<platform>/<username>`. Vercel may hand the function
+ * its internal rewrite instead (`/api/codeforces/[handle]?handle=tourist`), so a
+ * `[param]` placeholder segment means "read the query parameter".
+ */
 export function usernameFromUrl(url: string): string | null {
-  const segment = new URL(url).pathname.split('/').filter(Boolean).pop();
+  const u = new URL(url);
+  const segment = u.pathname.split('/').filter(Boolean).pop();
   if (!segment) return null;
+  let decoded: string;
   try {
-    return decodeURIComponent(segment);
+    decoded = decodeURIComponent(segment);
   } catch {
     return null;
   }
+  const placeholder = decoded.match(/^\[(\w+)\]$/);
+  return placeholder ? u.searchParams.get(placeholder[1]) : decoded;
 }
 
 export async function handleProfileRequest(platform: PlatformId, request: Request, fetcher: Fetcher, deps: Deps = defaultDeps): Promise<Response> {
