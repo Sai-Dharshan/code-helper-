@@ -4,6 +4,7 @@ import { SITE_NAME } from '../config';
 import { TOPIC_BY_ID } from '../content/topics';
 import { ACTIVE_TOPICS, topicStats } from '../lib/loadProblems';
 import { useProgress } from '../lib/progress';
+import { PageFrame } from '../components/shell/Shell';
 import NotFound from './NotFound';
 import ProblemListPage from './ProblemListPage';
 
@@ -14,7 +15,7 @@ export default function TopicsPage() {
   }, []);
 
   return (
-    <div>
+    <PageFrame crumbs={[{ label: 'Topics' }]}>
       <h1 className="text-2xl font-semibold tracking-tight">Topics</h1>
       <p className="mt-1 text-sm text-stone-500">
         {ACTIVE_TOPICS.length} topics. A problem counts toward every topic it is tagged with.
@@ -65,14 +66,20 @@ export default function TopicsPage() {
           );
         })}
       </ul>
-    </div>
+    </PageFrame>
   );
 }
 
 /** /topics/:topicId → the problem list locked to one topic. */
 export function TopicProblemsPage() {
   const { topicId } = useParams();
-  if (!topicId || !TOPIC_BY_ID.has(topicId)) return <NotFound what="topic" />;
+  if (!topicId || !TOPIC_BY_ID.has(topicId)) {
+    return (
+      <PageFrame crumbs={[{ label: 'Topics', to: '/topics' }, { label: 'Not found' }]}>
+        <NotFound what="topic" />
+      </PageFrame>
+    );
+  }
   const stats = topicStats().find((t) => t.topic.id === topicId)!;
   return <ProblemListPage key={topicId} lockedTopic={stats} />;
 }

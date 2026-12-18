@@ -16,7 +16,7 @@ export default function NotFound({ what = 'page' }: { what?: string }) {
       <h1 className="mt-2 text-2xl font-semibold tracking-tight">We couldn't find that {what}</h1>
       <p className="mt-2 text-sm text-stone-500">The link may be mistyped, or the problem hasn't been added to the sheet yet.</p>
       <Link
-        to="/"
+        to="/problems"
         className="mt-6 inline-flex h-9 items-center gap-2 rounded-lg bg-ink px-4 text-sm font-medium text-white hover:bg-stone-800"
       >
         <ArrowLeft size={15} aria-hidden /> All problems

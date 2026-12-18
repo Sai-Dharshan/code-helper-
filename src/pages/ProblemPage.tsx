@@ -14,6 +14,7 @@ import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { CompareView } from '../components/CompareView';
 import { ApproachCards, HintPanel } from '../components/HintPanel';
 import { ProblemsDrawer } from '../components/ProblemsDrawer';
+import { PageFrame, ShellTopBar } from '../components/shell/Shell';
 import { useToast } from '../components/Toast';
 import { DifficultyPill, TopicChip } from '../components/ui';
 import { Md, prettyMath } from '../components/Markdown';
@@ -31,9 +32,9 @@ export default function ProblemPage() {
   const problem = getProblem(slug);
   if (!problem) {
     return (
-      <main id="main" className="px-4">
+      <PageFrame crumbs={[{ label: 'Problems', to: '/problems' }, { label: 'Not found' }]}>
         <NotFound what="problem" />
-      </main>
+      </PageFrame>
     );
   }
   return <ProblemView key={problem.slug} problem={problem} />;
@@ -121,91 +122,74 @@ function TopBar({
     'inline-flex h-8 w-8 items-center justify-center rounded-md text-stone-500 transition-colors hover:bg-stone-100 hover:text-ink aria-disabled:pointer-events-none aria-disabled:opacity-30';
 
   return (
-    <header className="sticky top-0 z-30 border-b border-line bg-white">
-      <div className="mx-auto flex h-14 w-full max-w-[1320px] items-center gap-3 px-4 sm:px-6">
-        <Link to="/" className={iconBtn} aria-label="Back to all problems">
-          <ChevronLeft size={18} aria-hidden />
-        </Link>
-        <nav aria-label="Breadcrumb" className="flex min-w-0 items-center gap-2 text-sm">
-          <Link to="/" className="hidden text-stone-500 hover:text-ink sm:inline">
-            Problems
-          </Link>
-          <span className="hidden text-stone-300 sm:inline" aria-hidden>
-            /
-          </span>
-          <span className="truncate font-medium text-ink" aria-current="page">
-            {problem.title}
-          </span>
-          <DifficultyPill difficulty={problem.difficulty} className="shrink-0" />
-        </nav>
-
-        <div className="ml-auto flex shrink-0 items-center gap-1 sm:gap-1.5">
-          <Link
-            to={prev ? `/problems/${prev.slug}` : '#'}
-            aria-disabled={!prev}
-            tabIndex={prev ? undefined : -1}
-            className={`${iconBtn} max-sm:hidden`}
-            aria-label={prev ? `Previous problem: ${prev.title}` : 'No previous problem'}
-            title={prev ? `#${prev.order} ${prev.title}  [` : undefined}
-          >
-            <ChevronLeft size={16} aria-hidden />
-          </Link>
-          <Link
-            to={next ? `/problems/${next.slug}` : '#'}
-            aria-disabled={!next}
-            tabIndex={next ? undefined : -1}
-            className={`${iconBtn} max-sm:hidden`}
-            aria-label={next ? `Next problem: ${next.title}` : 'No next problem'}
-            title={next ? `#${next.order} ${next.title}  ]` : undefined}
-          >
-            <ChevronRight size={16} aria-hidden />
-          </Link>
-          <button
-            type="button"
-            onClick={onOpenDrawer}
-            className="inline-flex h-8 items-center gap-1.5 rounded-md border border-line px-2.5 text-sm text-stone-700 transition-colors hover:border-stone-300 hover:text-ink"
-            title="All problems  /"
-          >
-            <List size={15} aria-hidden />
-            <span className="hidden lg:inline">All problems</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => toggleBookmark(problem.slug)}
-            aria-pressed={bookmarked}
-            aria-label={bookmarked ? 'Remove bookmark' : 'Bookmark this problem'}
-            className={iconBtn}
-          >
-            <Bookmark size={16} className={bookmarked ? 'fill-ink text-ink' : ''} aria-hidden />
-          </button>
-          <button
-            type="button"
-            onClick={() => toggleSolved(problem.slug)}
-            aria-pressed={solved}
-            className={`inline-flex h-8 items-center gap-1.5 rounded-md border px-2.5 text-sm transition-colors ${
-              solved
-                ? 'border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100'
-                : 'border-line text-stone-700 hover:border-stone-300 hover:text-ink'
-            }`}
-          >
-            <Check size={15} aria-hidden />
-            <span className="hidden sm:inline">{solved ? 'Solved' : 'Mark solved'}</span>
-            <span className="sr-only sm:hidden">{solved ? 'Solved' : 'Mark solved'}</span>
-          </button>
-          <a
-            href={problem.leetcodeUrl}
-            target="_blank"
-            rel="noreferrer"
-            className="inline-flex h-8 items-center gap-1.5 rounded-md bg-ink px-3 text-sm font-medium text-white transition-colors hover:bg-stone-800"
-          >
-            <span className="hidden sm:inline">Start Solving</span>
-            <span className="sm:hidden">Solve</span>
-            <ArrowRight size={15} aria-hidden />
-            <span className="sr-only">(opens LeetCode in a new tab)</span>
-          </a>
-        </div>
-      </div>
-    </header>
+    <ShellTopBar
+      crumbs={[{ label: 'Problems', to: '/problems' }, { label: problem.title }]}
+      after={<DifficultyPill difficulty={problem.difficulty} className="shrink-0" />}
+    >
+      <Link
+        to={prev ? `/problems/${prev.slug}` : '#'}
+        aria-disabled={!prev}
+        tabIndex={prev ? undefined : -1}
+        className={`${iconBtn} max-sm:hidden`}
+        aria-label={prev ? `Previous problem: ${prev.title}` : 'No previous problem'}
+        title={prev ? `#${prev.order} ${prev.title}  [` : undefined}
+      >
+        <ChevronLeft size={16} aria-hidden />
+      </Link>
+      <Link
+        to={next ? `/problems/${next.slug}` : '#'}
+        aria-disabled={!next}
+        tabIndex={next ? undefined : -1}
+        className={`${iconBtn} max-sm:hidden`}
+        aria-label={next ? `Next problem: ${next.title}` : 'No next problem'}
+        title={next ? `#${next.order} ${next.title}  ]` : undefined}
+      >
+        <ChevronRight size={16} aria-hidden />
+      </Link>
+      <button
+        type="button"
+        onClick={onOpenDrawer}
+        className="inline-flex h-8 items-center gap-1.5 rounded-md border border-line px-2.5 text-sm text-stone-700 transition-colors hover:border-stone-300 hover:text-ink"
+        title="All problems  /"
+      >
+        <List size={15} aria-hidden />
+        <span className="hidden lg:inline">All problems</span>
+      </button>
+      <button
+        type="button"
+        onClick={() => toggleBookmark(problem.slug)}
+        aria-pressed={bookmarked}
+        aria-label={bookmarked ? 'Remove bookmark' : 'Bookmark this problem'}
+        className={iconBtn}
+      >
+        <Bookmark size={16} className={bookmarked ? 'fill-ink text-ink' : ''} aria-hidden />
+      </button>
+      <button
+        type="button"
+        onClick={() => toggleSolved(problem.slug)}
+        aria-pressed={solved}
+        className={`inline-flex h-8 items-center gap-1.5 rounded-md border px-2.5 text-sm transition-colors ${
+          solved
+            ? 'border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100'
+            : 'border-line text-stone-700 hover:border-stone-300 hover:text-ink'
+        }`}
+      >
+        <Check size={15} aria-hidden />
+        <span className="hidden sm:inline">{solved ? 'Solved' : 'Mark solved'}</span>
+        <span className="sr-only sm:hidden">{solved ? 'Solved' : 'Mark solved'}</span>
+      </button>
+      <a
+        href={problem.leetcodeUrl}
+        target="_blank"
+        rel="noreferrer"
+        className="inline-flex h-8 items-center gap-1.5 rounded-md bg-ink px-3 text-sm font-medium text-white transition-colors hover:bg-stone-800"
+      >
+        <span className="hidden sm:inline">Start Solving</span>
+        <span className="sm:hidden">Solve</span>
+        <ArrowRight size={15} aria-hidden />
+        <span className="sr-only">(opens LeetCode in a new tab)</span>
+      </a>
+    </ShellTopBar>
   );
 }
 

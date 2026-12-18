@@ -1,10 +1,12 @@
 import { Suspense, lazy, useEffect } from 'react';
-import { Outlet, Route, Routes, useLocation } from 'react-router-dom';
-import { AppHeader } from './components/AppHeader';
+import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
+import { AppShell, PageFrame } from './components/shell/Shell';
 import { ToastProvider } from './components/Toast';
 import { SITE_NAME } from './config';
+import DashboardPage from './pages/DashboardPage';
 import NotFound from './pages/NotFound';
 import ProblemListPage from './pages/ProblemListPage';
+import SettingsPage from './pages/SettingsPage';
 import TopicsPage, { TopicProblemsPage } from './pages/TopicsPage';
 
 // the problem page (markdown, hints, compare view) is its own chunk
@@ -18,14 +20,17 @@ function ScrollToTop() {
   return null;
 }
 
-function SiteLayout() {
+/** `/` is the dashboard; old `/?q=…` list links (from before the dashboard) keep working. */
+function Home() {
+  const { search } = useLocation();
+  return <Navigate to={search ? `/problems${search}` : '/dashboard'} replace />;
+}
+
+function NotFoundPage() {
   return (
-    <div className="min-h-screen">
-      <AppHeader />
-      <main id="main" className="mx-auto w-full max-w-[1320px] px-4 pb-16 pt-6 sm:px-6">
-        <Outlet />
-      </main>
-    </div>
+    <PageFrame crumbs={[{ label: 'Not found' }]}>
+      <NotFound />
+    </PageFrame>
   );
 }
 
@@ -44,20 +49,23 @@ export default function App() {
       </a>
       <ScrollToTop />
       <Routes>
-        <Route element={<SiteLayout />}>
-          <Route index element={<ProblemListPage />} />
+        <Route element={<AppShell />}>
+          <Route index element={<Home />} />
+          <Route path="dashboard" element={<DashboardPage />} />
+          <Route path="problems" element={<ProblemListPage />} />
+          <Route
+            path="problems/:slug"
+            element={
+              <Suspense fallback={<div className="min-h-screen" aria-busy="true" />}>
+                <ProblemPage />
+              </Suspense>
+            }
+          />
           <Route path="topics" element={<TopicsPage />} />
           <Route path="topics/:topicId" element={<TopicProblemsPage />} />
-          <Route path="*" element={<NotFound />} />
+          <Route path="settings" element={<SettingsPage />} />
+          <Route path="*" element={<NotFoundPage />} />
         </Route>
-        <Route
-          path="problems/:slug"
-          element={
-            <Suspense fallback={<div className="min-h-screen" aria-busy="true" />}>
-              <ProblemPage />
-            </Suspense>
-          }
-        />
       </Routes>
     </ToastProvider>
   );

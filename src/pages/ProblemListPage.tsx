@@ -1,10 +1,11 @@
-import { ArrowRight, Bookmark, CircleCheck, Circle, Layers, Search, Shuffle, X } from 'lucide-react';
+import { Bookmark, CircleCheck, Circle, Layers, Search, Shuffle, X } from 'lucide-react';
 import { useEffect, useMemo, useRef } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { PageFrame } from '../components/shell/Shell';
 import { DifficultyPill, ProgressRing, TopicChip } from '../components/ui';
 import { SITE_NAME } from '../config';
 import { useHotkeys } from '../hooks/useHotkeys';
-import { ACTIVE_TOPICS, PROBLEMS, getProblem, type TopicStats } from '../lib/loadProblems';
+import { ACTIVE_TOPICS, PROBLEMS, type TopicStats } from '../lib/loadProblems';
 import { openedHints, toggleBookmark, toggleSolved, useProgress } from '../lib/progress';
 import { DIFFICULTIES } from '../lib/constants';
 import type { ProblemSummary } from '../lib/schema';
@@ -64,39 +65,27 @@ export default function ProblemListPage({ lockedTopic }: { lockedTopic?: TopicSt
   const solvedCount = PROBLEMS.filter((p) => progress.solved[p.slug]).length;
   const active = hasActiveFilters(filters);
 
+  const crumbs = lockedTopic
+    ? [{ label: 'Topics', to: '/topics' }, { label: lockedTopic.topic.label }]
+    : [{ label: 'Problems' }];
+
   return (
-    <div>
+    <PageFrame crumbs={crumbs}>
       {lockedTopic ? (
         <div className="mb-5">
-          <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-sm text-stone-500">
-            <Link to="/topics" className="hover:text-ink">
-              Topics
-            </Link>
-            <span className="text-stone-300" aria-hidden>
-              /
-            </span>
-            <span className="text-ink" aria-current="page">
-              {lockedTopic.topic.label}
-            </span>
-          </nav>
-          <h1 className="mt-2 flex items-center gap-2.5 text-2xl font-semibold tracking-tight">
+          <h1 className="flex items-center gap-2.5 text-2xl font-semibold tracking-tight">
             <span className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: lockedTopic.topic.color }} aria-hidden />
             {lockedTopic.topic.label}
           </h1>
           <p className="mt-1 text-sm text-stone-500">{lockedTopic.topic.description}</p>
         </div>
       ) : (
-        <>
-          <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
-            <div>
-              <h1 className="text-2xl font-semibold tracking-tight">Problems</h1>
-              <p className="mt-1 text-sm text-stone-500">
-                {PROBLEMS.length} problems · {solvedCount} solved
-              </p>
-            </div>
-          </div>
-          <Dashboard solved={solvedCount} />
-        </>
+        <div className="mb-5">
+          <h1 className="text-2xl font-semibold tracking-tight">Problems</h1>
+          <p className="mt-1 text-sm text-stone-500">
+            {PROBLEMS.length} problems · {solvedCount} solved
+          </p>
+        </div>
       )}
 
       {/* ---------------- filters ---------------- */}
@@ -273,7 +262,7 @@ export default function ProblemListPage({ lockedTopic }: { lockedTopic?: TopicSt
       ) : (
         <ProblemRows problems={results} />
       )}
-    </div>
+    </PageFrame>
   );
 }
 
@@ -335,66 +324,5 @@ function ProblemRows({ problems }: { problems: ProblemSummary[] }) {
         );
       })}
     </ul>
-  );
-}
-
-function Dashboard({ solved }: { solved: number }) {
-  const progress = useProgress();
-  const last = getProblem(progress.lastVisited?.slug);
-  const pct = PROBLEMS.length ? Math.round((solved / PROBLEMS.length) * 100) : 0;
-  return (
-    <section className="mb-5 grid gap-3 md:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] md:items-start" aria-label="Your progress">
-      <div className="card flex flex-col justify-between gap-3 px-4 py-4">
-        <div className="flex items-baseline justify-between">
-          <span className="text-[13px] text-stone-600">Solved</span>
-          <span className="font-mono text-sm">
-            <span className="text-lg font-semibold text-ink">{solved}</span>
-            <span className="text-stone-500"> / {PROBLEMS.length}</span>
-          </span>
-        </div>
-        <div className="h-1.5 overflow-hidden rounded-full bg-stone-100" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label="Problems solved">
-          <div className="h-full rounded-full bg-ink transition-all" style={{ width: `${pct}%` }} />
-        </div>
-        {last ? (
-          <Link to={`/problems/${last.slug}`} className="group inline-flex items-center gap-1.5 text-sm text-stone-700 hover:text-ink">
-            Continue: <span className="font-medium group-hover:underline">{last.title}</span>
-            <ArrowRight size={14} aria-hidden />
-          </Link>
-        ) : (
-          <span className="text-sm text-stone-500">Pick any problem to get started.</span>
-        )}
-      </div>
-      <div className="card px-4 py-4">
-        <div className="flex items-center justify-between">
-          <span className="text-[13px] text-stone-600">By topic</span>
-          <Link to="/topics" className="text-xs text-stone-500 hover:text-ink">
-            All topics →
-          </Link>
-        </div>
-        <ul className="mt-3 grid grid-cols-2 gap-x-5 gap-y-2.5 sm:grid-cols-3 lg:grid-cols-4">
-          {ACTIVE_TOPICS.map(({ topic, slugs }) => {
-            const done = slugs.filter((s) => progress.solved[s]).length;
-            return (
-              <li key={topic.id}>
-                <Link to={`/topics/${topic.id}`} className="group block rounded">
-                  <span className="flex items-center justify-between text-xs">
-                    <span className="truncate text-stone-700 group-hover:text-ink">{topic.label}</span>
-                    <span className="font-mono text-[10px] text-stone-500">
-                      {done}/{slugs.length}
-                    </span>
-                  </span>
-                  <span className="mt-1 block h-1 overflow-hidden rounded-full bg-stone-100">
-                    <span
-                      className="block h-full rounded-full"
-                      style={{ width: `${(done / slugs.length) * 100}%`, backgroundColor: topic.color }}
-                    />
-                  </span>
-                </Link>
-              </li>
-            );
-          })}
-        </ul>
-      </div>
-    </section>
   );
 }

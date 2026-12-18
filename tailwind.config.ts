@@ -23,6 +23,7 @@ export default {
       },
       keyframes: {
         'slide-in': { from: { transform: 'translateX(100%)' }, to: { transform: 'translateX(0)' } },
+        'slide-in-left': { from: { transform: 'translateX(-100%)' }, to: { transform: 'translateX(0)' } },
         'fade-in': { from: { opacity: '0' }, to: { opacity: '1' } },
         'toast-in': {
           from: { opacity: '0', transform: 'translateY(8px)' },
@@ -31,6 +32,7 @@ export default {
       },
       animation: {
         'slide-in': 'slide-in 220ms cubic-bezier(0.2, 0.8, 0.2, 1)',
+        'slide-in-left': 'slide-in-left 220ms cubic-bezier(0.2, 0.8, 0.2, 1)',
         'fade-in': 'fade-in 160ms ease-out',
         'toast-in': 'toast-in 180ms ease-out',
       },

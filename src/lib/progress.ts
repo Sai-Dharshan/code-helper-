@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from 'react';
 import { STORAGE_KEY } from '../config';
 import { CODE_LANGS, type CodeLang } from './constants';
+import { dayKey } from './streaks';
 
 /**
  * All learner state lives in localStorage under one key:
@@ -14,6 +15,8 @@ export interface ProgressState {
   hints: Record<string, Record<string, number>>;
   lang: CodeLang;
   lastVisited?: { slug: string; at: number };
+  /** Activity per local day (YYYY-MM-DD → count): opening hints, marking solved. */
+  activity?: Record<string, number>;
 }
 
 const isObject = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
@@ -29,6 +32,7 @@ export function parseProgress(raw: unknown): ProgressState | null {
     if (!isNumberMap(perApproach) || Object.values(perApproach).some((n) => !Number.isInteger(n) || n < 0)) return null;
   }
   if (!CODE_LANGS.includes(raw.lang as CodeLang)) return null;
+  if (raw.activity !== undefined && !isNumberMap(raw.activity)) return null;
   if (raw.lastVisited !== undefined) {
     const lv = raw.lastVisited;
     if (!isObject(lv) || typeof lv.slug !== 'string' || typeof lv.at !== 'number') return null;
@@ -117,12 +121,18 @@ export function openedHints(s: ProgressState, slug: string): number {
 
 /* ---------------- writes ---------------- */
 
+function withActivity(s: ProgressState): ProgressState {
+  const today = dayKey();
+  return { ...s, activity: { ...s.activity, [today]: (s.activity?.[today] ?? 0) + 1 } };
+}
+
 function toggleIn(key: 'solved' | 'bookmarks', slug: string, value?: boolean) {
   const map = { ...state[key] };
   const on = value ?? !map[slug];
   if (on) map[slug] = Date.now();
   else delete map[slug];
-  commit({ ...state, [key]: map });
+  const next = { ...state, [key]: map };
+  commit(key === 'solved' && on ? withActivity(next) : next); // marking solved counts as activity
 }
 
 export const toggleSolved = (slug: string, value?: boolean) => toggleIn('solved', slug, value);
@@ -132,10 +142,12 @@ export const toggleBookmark = (slug: string, value?: boolean) => toggleIn('bookm
 export function revealHints(slug: string, approachId: string, count: number) {
   const current = state.hints[slug]?.[approachId] ?? 0;
   if (count <= current) return;
-  commit({
-    ...state,
-    hints: { ...state.hints, [slug]: { ...state.hints[slug], [approachId]: count } },
-  });
+  commit(
+    withActivity({
+      ...state,
+      hints: { ...state.hints, [slug]: { ...state.hints[slug], [approachId]: count } },
+    }),
+  );
 }
 
 export function setLang(lang: CodeLang) {
