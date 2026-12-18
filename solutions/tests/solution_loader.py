@@ -13,7 +13,7 @@ Design problems use "class": "MinStack" and cases of
   { "ops": ["MinStack", "push", ...], "args": [[], [1], ...], "expected": [null, null, ...] }
 
 Kinds: value, list (ListNode), tree (TreeNode, level order), cycle ([values, pos]),
-random-list ([[val, random_index], ...]).
+random-list ([[val, random_index], ...]), tree-inorder (return only: in-order values).
 """
 from __future__ import annotations
 
@@ -94,6 +94,17 @@ def from_py(kind: str, value: Any) -> Any:
         return S.tree_to_list(value)
     if kind == "random-list":
         return S.random_list_to_pairs(value)
+    if kind == "tree-inorder":  # any valid BST shape is accepted: compare the in-order values
+        out: List[Any] = []
+
+        def walk(node: Any) -> None:
+            if node:
+                walk(node.left)
+                out.append(node.val)
+                walk(node.right)
+
+        walk(value)
+        return out
     return value
 
 

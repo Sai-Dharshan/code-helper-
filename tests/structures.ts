@@ -98,6 +98,17 @@ export function fromJs(kind: string | undefined, v: any): any {
     case 'list': return toArray(v);
     case 'tree': return treeToList(v);
     case 'random-list': return randomListToPairs(v);
+    case 'tree-inorder': {
+      const out: number[] = [];
+      const walk = (n: any): void => {
+        if (!n) return;
+        walk(n.left);
+        out.push(n.val);
+        walk(n.right);
+      };
+      walk(v);
+      return out;
+    }
     default: return v === undefined ? null : v;
   }
 }
