@@ -1,12 +1,14 @@
-import { useEffect } from 'react';
+import { Suspense, lazy, useEffect } from 'react';
 import { Outlet, Route, Routes, useLocation } from 'react-router-dom';
 import { AppHeader } from './components/AppHeader';
 import { ToastProvider } from './components/Toast';
 import { SITE_NAME } from './config';
 import NotFound from './pages/NotFound';
 import ProblemListPage from './pages/ProblemListPage';
-import ProblemPage from './pages/ProblemPage';
 import TopicsPage, { TopicProblemsPage } from './pages/TopicsPage';
+
+// the problem page (markdown, hints, compare view) is its own chunk
+const ProblemPage = lazy(() => import('./pages/ProblemPage'));
 
 function ScrollToTop() {
   const { pathname } = useLocation();
@@ -42,7 +44,14 @@ export default function App() {
           <Route path="topics/:topicId" element={<TopicProblemsPage />} />
           <Route path="*" element={<NotFound />} />
         </Route>
-        <Route path="problems/:slug" element={<ProblemPage />} />
+        <Route
+          path="problems/:slug"
+          element={
+            <Suspense fallback={<div className="min-h-screen" aria-busy="true" />}>
+              <ProblemPage />
+            </Suspense>
+          }
+        />
       </Routes>
     </ToastProvider>
   );

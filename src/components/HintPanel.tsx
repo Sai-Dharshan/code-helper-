@@ -12,12 +12,14 @@ import {
 import { useState } from 'react';
 import { formatComplexity } from '../lib/complexity';
 import { setLang, useProgress } from '../lib/progress';
-import { CODE_LANGS, type Approach, type CodeHint, type CodeLang, type IntuitionHint, type WalkthroughHint } from '../lib/schema';
+import { CODE_LANGS, type CodeLang } from '../lib/constants';
+import type { Approach, CodeHint, IntuitionHint, WalkthroughHint } from '../lib/schema';
 import { copyText } from '../lib/share';
 import { approachColor, withAlpha } from '../lib/theme';
 import { CodeBlock } from './CodeBlock';
 import { useToast } from './Toast';
-import { Badge, Md, SectionLabel } from './ui';
+import { Badge, SectionLabel } from './ui';
+import { Md } from './Markdown';
 
 /* ------------------------------------------------------------------ */
 /*  Approach cards                                                     */

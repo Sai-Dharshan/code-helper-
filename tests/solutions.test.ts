@@ -4,7 +4,8 @@
  * for the file format: args/returns kinds, inplace, compare, design ops).
  */
 import { describe, expect, it } from 'vitest';
-import { PROBLEMS, isFull } from '../src/lib/loadProblems';
+import { buildProblems } from '../src/lib/problemCore';
+import type { FullProblem } from '../src/lib/schema';
 import { ListNode, TreeNode, _Node, fromJs, toJs } from './structures';
 
 interface Case {
@@ -62,10 +63,18 @@ function runCase(spec: CaseFile, code: string, c: Case) {
   check(actual, c.expected, spec.compare, c.name ?? '');
 }
 
-const full = PROBLEMS.filter(isFull);
+// the app lazy-loads content; the tests load every file eagerly
+const contentModules = import.meta.glob('../src/content/problems/*.ts', { eager: true, import: 'default' });
+const pythonModules = import.meta.glob('../solutions/python/*.py', { eager: true, query: '?raw', import: 'default' }) as Record<string, string>;
+const built = buildProblems(
+  Object.entries(contentModules).map(([file, data]) => ({ file, data })),
+  Object.fromEntries(Object.entries(pythonModules).map(([p, src]) => [p.split('/').pop()!.replace(/\.py$/, ''), src])),
+);
+const full = built.problems.filter((p): p is FullProblem => !p.isStub);
 
 describe('JavaScript solutions', () => {
-  it('found at least one complete problem', () => {
+  it('loads every problem file without errors', () => {
+    expect(built.errors).toEqual([]);
     expect(full.length).toBeGreaterThan(0);
   });
 

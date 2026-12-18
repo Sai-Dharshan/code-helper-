@@ -1,53 +1,53 @@
+import summaries from 'virtual:problem-index';
 import { TOPICS, type Topic } from '../content/topics';
-import { buildProblems, type ProblemModule } from './problemCore';
-import type { Difficulty, FullProblem, Problem } from './schema';
+import type { Difficulty, Problem, ProblemSummary } from './schema';
 
 /**
- * Auto-discovers problems: dropping a file into src/content/problems/
- * registers it. No index file to edit.
+ * PROBLEMS holds lightweight summaries for every problem (title, difficulty,
+ * topics, counts), generated at build time from the content files by
+ * scripts/problem-index-plugin.ts. The full guided content for one problem is
+ * loaded on demand with `loadProblem(slug)`, so each problem is its own chunk.
+ *
+ * Dropping a file into src/content/problems/ still registers it automatically.
  */
-const problemModules = import.meta.glob('../content/problems/*.ts', { eager: true, import: 'default' });
-const pythonModules = import.meta.glob('../../solutions/python/*.py', {
-  eager: true,
-  query: '?raw',
-  import: 'default',
-}) as Record<string, string>;
-
-const modules: ProblemModule[] = Object.entries(problemModules).map(([file, data]) => ({ file, data }));
-const pythonSources = Object.fromEntries(
-  Object.entries(pythonModules).map(([path, src]) => [path.split('/').pop()!.replace(/\.py$/, ''), src]),
-);
-
-const result = buildProblems(modules, pythonSources);
-if (result.errors.length) {
-  const message = `Invalid problem content (run \`npm run validate\`):\n  - ${result.errors.join('\n  - ')}`;
-  if (import.meta.env.DEV) throw new Error(message);
-  console.error(message);
-}
-
-export const PROBLEMS: readonly Problem[] = result.problems;
+export const PROBLEMS: readonly ProblemSummary[] = summaries;
 const BY_SLUG = new Map(PROBLEMS.map((p) => [p.slug, p]));
 
-export function getProblem(slug: string | undefined): Problem | undefined {
+const contentModules = import.meta.glob<unknown>('../content/problems/*.ts', { import: 'default' });
+const pythonModules = import.meta.glob<string>('../../solutions/python/*.py', { query: '?raw', import: 'default' });
+const cache = new Map<string, Promise<Problem>>();
+
+export function getProblem(slug: string | undefined): ProblemSummary | undefined {
   return slug ? BY_SLUG.get(slug) : undefined;
 }
 
-export function isFull(p: Problem): p is FullProblem {
-  return !p.isStub;
+/** Full content for one problem (cached; validated with the same schema). */
+export function loadProblem(slug: string): Promise<Problem> {
+  const summary = BY_SLUG.get(slug);
+  if (!summary) return Promise.reject(new Error(`Unknown problem "${slug}"`));
+  let pending = cache.get(slug);
+  if (!pending) {
+    const file = `../content/problems/${String(summary.order).padStart(3, '0')}-${slug}.ts`;
+    const python = `../../solutions/python/${slug}.py`;
+    pending = Promise.all([contentModules[file]?.(), pythonModules[python]?.(), import('./problemCore')]).then(([data, source, { buildProblems }]) => {
+      const { problems, errors } = buildProblems([{ file, data }], source === undefined ? {} : { [slug]: source });
+      if (errors.length || !problems[0]) throw new Error(errors.join('\n') || `Could not load "${slug}"`);
+      return problems[0];
+    });
+    pending.catch(() => cache.delete(slug)); // allow a retry after a failed load
+    cache.set(slug, pending);
+  }
+  return pending;
 }
 
-export function neighbours(slug: string): { prev?: Problem; next?: Problem } {
+export function neighbours(slug: string): { prev?: ProblemSummary; next?: ProblemSummary } {
   const i = PROBLEMS.findIndex((p) => p.slug === slug);
   if (i < 0) return {};
   return { prev: PROBLEMS[i - 1], next: PROBLEMS[i + 1] };
 }
 
-export function totalHints(p: Problem): number {
-  return p.isStub ? 0 : p.approaches.reduce((n, a) => n + a.hints.length, 0);
-}
-
 /** Other problems ranked by number of shared topics, then sheet order. */
-export function relatedProblems(p: Problem, limit = 4): Problem[] {
+export function relatedProblems(p: Pick<ProblemSummary, 'slug' | 'topics' | 'primaryTopic'>, limit = 4): ProblemSummary[] {
   const mine = new Set(p.topics);
   return PROBLEMS.filter((q) => q.slug !== p.slug)
     .map((q) => ({ q, shared: q.topics.filter((t) => mine.has(t)).length + (q.primaryTopic === p.primaryTopic ? 0.5 : 0) }))
@@ -64,7 +64,7 @@ export interface TopicStats {
   slugs: string[];
 }
 
-export function topicStats(problems: readonly Problem[] = PROBLEMS): TopicStats[] {
+export function topicStats(problems: readonly ProblemSummary[] = PROBLEMS): TopicStats[] {
   return TOPICS.map((topic) => {
     const list = problems.filter((p) => p.topics.includes(topic.id));
     const byDifficulty: Record<Difficulty, number> = { Easy: 0, Medium: 0, Hard: 0 };

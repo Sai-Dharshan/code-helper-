@@ -2,7 +2,7 @@ import { CircleAlert, CircleCheck, Sparkles, Trophy, Zap } from 'lucide-react';
 import { complexityRank, formatComplexity } from '../lib/complexity';
 import type { FullProblem, TipKind } from '../lib/schema';
 import { TIP_STYLE, approachColor } from '../lib/theme';
-import { Md } from './ui';
+import { Md } from './Markdown';
 
 const TIP_ICON: Record<TipKind, typeof Zap> = {
   prefer: CircleCheck,

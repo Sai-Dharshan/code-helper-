@@ -9,8 +9,7 @@
 import { execFileSync, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
-import { pathToFileURL } from 'node:url';
-import { buildProblems } from '../src/lib/problemCore';
+import { loadContent } from './content';
 import type { FullProblem } from '../src/lib/schema';
 
 const root = path.resolve(import.meta.dirname, '..');
@@ -36,19 +35,7 @@ class Node { int val; Node next; Node random; Node(int val) { this.val = val; } 
 `;
 
 async function loadFullProblems(): Promise<FullProblem[]> {
-  const dir = path.join(root, 'src/content/problems');
-  const files = fs.readdirSync(dir).filter((f) => f.endsWith('.ts')).sort();
-  const modules = await Promise.all(
-    files.map(async (f) => ({
-      file: `src/content/problems/${f}`,
-      data: ((await import(pathToFileURL(path.join(dir, f)).href)) as { default?: unknown }).default,
-    })),
-  );
-  const pyDir = path.join(root, 'solutions/python');
-  const python = Object.fromEntries(
-    fs.readdirSync(pyDir).filter((f) => f.endsWith('.py')).map((f) => [f.slice(0, -3), fs.readFileSync(path.join(pyDir, f), 'utf8')]),
-  );
-  const { problems, errors } = buildProblems(modules, python);
+  const { problems, errors } = await loadContent(root);
   if (errors.length) {
     console.error('Content is invalid; run `npm run validate` first.');
     process.exit(1);

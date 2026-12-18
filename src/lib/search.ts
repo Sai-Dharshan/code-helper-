@@ -1,6 +1,7 @@
 import { TOPICS, getTopic, type Topic } from '../content/topics';
 import type { ProgressState } from './progress';
-import { DIFFICULTIES, type Difficulty, type Problem } from './schema';
+import { DIFFICULTIES, type Difficulty } from './constants';
+import type { ProblemSummary } from './schema';
 
 /* ------------------------------------------------------------------ */
 /*  Fuzzy matching                                                     */
@@ -30,12 +31,12 @@ export function fuzzyScore(query: string, text: string): number {
   return span <= q.length * 3 ? 20 - Math.min(span - q.length, 15) : 0;
 }
 
-function searchFields(p: Problem): string[] {
+function searchFields(p: ProblemSummary): string[] {
   return [p.title, String(p.leetcodeNumber ?? ''), ...p.topics.map((t) => getTopic(t).label)];
 }
 
 /** Every whitespace-separated token must match some field. */
-export function searchScore(p: Problem, query: string): number {
+export function searchScore(p: ProblemSummary, query: string): number {
   const tokens = query.trim().split(/\s+/).filter(Boolean);
   if (!tokens.length) return 1;
   const fields = searchFields(p);
@@ -115,10 +116,10 @@ export function hasActiveFilters(f: ListFilters): boolean {
 const DIFF_RANK: Record<Difficulty, number> = { Easy: 0, Medium: 1, Hard: 2 };
 
 export function applyFilters(
-  problems: readonly Problem[],
+  problems: readonly ProblemSummary[],
   f: ListFilters,
   progress: Pick<ProgressState, 'solved' | 'bookmarks'>,
-): Problem[] {
+): ProblemSummary[] {
   const scored = problems
     .filter((p) => {
       if (f.topics.length) {
@@ -136,7 +137,7 @@ export function applyFilters(
     .map((p) => ({ p, score: searchScore(p, f.q) }))
     .filter((x) => x.score > 0);
 
-  const cmp: Record<Sort, (a: Problem, b: Problem) => number> = {
+  const cmp: Record<Sort, (a: ProblemSummary, b: ProblemSummary) => number> = {
     order: (a, b) => a.order - b.order,
     difficulty: (a, b) => DIFF_RANK[a.difficulty] - DIFF_RANK[b.difficulty] || a.order - b.order,
     title: (a, b) => a.title.localeCompare(b.title),
@@ -147,18 +148,18 @@ export function applyFilters(
 
 export interface TopicGroup {
   topic: Topic;
-  problems: Problem[];
+  problems: ProblemSummary[];
 }
 
 /** One section per primary topic, in registry order; empty groups dropped. */
-export function groupByPrimaryTopic(problems: readonly Problem[]): TopicGroup[] {
+export function groupByPrimaryTopic(problems: readonly ProblemSummary[]): TopicGroup[] {
   return TOPICS.map((topic) => ({ topic, problems: problems.filter((p) => p.primaryTopic === topic.id) })).filter(
     (g) => g.problems.length > 0,
   );
 }
 
 /** Count of problems per topic within a list (for chip counts). */
-export function topicCounts(problems: readonly Problem[]): Map<string, number> {
+export function topicCounts(problems: readonly ProblemSummary[]): Map<string, number> {
   const m = new Map<string, number>();
   problems.forEach((p) => p.topics.forEach((t) => m.set(t, (m.get(t) ?? 0) + 1)));
   return m;

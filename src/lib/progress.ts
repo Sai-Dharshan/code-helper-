@@ -1,23 +1,40 @@
 import { useSyncExternalStore } from 'react';
-import { z } from 'zod';
 import { STORAGE_KEY } from '../config';
-import { CODE_LANGS, type CodeLang } from './schema';
+import { CODE_LANGS, type CodeLang } from './constants';
 
 /**
  * All learner state lives in localStorage under one key:
  *   { v: 1, solved: { slug: epochMs }, bookmarks: { slug: epochMs },
  *     hints: { slug: { approachId: revealedCount } }, lang, lastVisited }
  */
+export interface ProgressState {
+  v: 1;
+  solved: Record<string, number>;
+  bookmarks: Record<string, number>;
+  hints: Record<string, Record<string, number>>;
+  lang: CodeLang;
+  lastVisited?: { slug: string; at: number };
+}
 
-const ProgressSchema = z.object({
-  v: z.literal(1),
-  solved: z.record(z.string(), z.number()),
-  bookmarks: z.record(z.string(), z.number()),
-  hints: z.record(z.string(), z.record(z.string(), z.number().int().min(0))),
-  lang: z.enum(CODE_LANGS as [CodeLang, ...CodeLang[]]),
-  lastVisited: z.object({ slug: z.string(), at: z.number() }).optional(),
-});
-export type ProgressState = z.infer<typeof ProgressSchema>;
+const isObject = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
+const isNumberMap = (v: unknown): v is Record<string, number> =>
+  isObject(v) && Object.values(v).every((x) => typeof x === 'number' && Number.isFinite(x));
+
+/** Hand-rolled validation (no schema library in the main bundle). */
+export function parseProgress(raw: unknown): ProgressState | null {
+  if (!isObject(raw) || raw.v !== 1) return null;
+  if (!isNumberMap(raw.solved) || !isNumberMap(raw.bookmarks)) return null;
+  if (!isObject(raw.hints)) return null;
+  for (const perApproach of Object.values(raw.hints)) {
+    if (!isNumberMap(perApproach) || Object.values(perApproach).some((n) => !Number.isInteger(n) || n < 0)) return null;
+  }
+  if (!CODE_LANGS.includes(raw.lang as CodeLang)) return null;
+  if (raw.lastVisited !== undefined) {
+    const lv = raw.lastVisited;
+    if (!isObject(lv) || typeof lv.slug !== 'string' || typeof lv.at !== 'number') return null;
+  }
+  return raw as unknown as ProgressState;
+}
 
 const EMPTY: ProgressState = { v: 1, solved: {}, bookmarks: {}, hints: {}, lang: 'python' };
 
@@ -49,8 +66,7 @@ function read(): ProgressState {
   try {
     const raw = storage.getItem(STORAGE_KEY);
     if (!raw) return EMPTY;
-    const parsed = ProgressSchema.safeParse(JSON.parse(raw));
-    return parsed.success ? parsed.data : EMPTY;
+    return parseProgress(JSON.parse(raw)) ?? EMPTY;
   } catch {
     return EMPTY;
   }
@@ -139,9 +155,9 @@ export function exportProgress(): string {
 
 export function importProgress(json: string): { ok: true } | { ok: false; error: string } {
   try {
-    const parsed = ProgressSchema.safeParse(JSON.parse(json));
-    if (!parsed.success) return { ok: false, error: 'That file is not a valid progress export.' };
-    commit(parsed.data);
+    const parsed = parseProgress(JSON.parse(json));
+    if (!parsed) return { ok: false, error: 'That file is not a valid progress export.' };
+    commit(parsed);
     return { ok: true };
   } catch {
     return { ok: false, error: 'That file is not valid JSON.' };

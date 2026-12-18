@@ -1,10 +1,12 @@
 import { z } from 'zod';
+import { CODE_LANGS, DIFFICULTIES, type CodeLang } from './constants';
+
+export { CODE_LANGS, DIFFICULTIES, type CodeLang };
 
 /* ------------------------------------------------------------------ */
 /*  Primitives                                                         */
 /* ------------------------------------------------------------------ */
 
-export const DIFFICULTIES = ['Easy', 'Medium', 'Hard'] as const;
 export const DifficultySchema = z.enum(DIFFICULTIES);
 export type Difficulty = z.infer<typeof DifficultySchema>;
 
@@ -168,8 +170,6 @@ export function parseProblemFile(raw: unknown) {
 /*  Loaded (runtime) types: python code is always filled in            */
 /* ------------------------------------------------------------------ */
 
-export type CodeLang = 'python' | 'cpp' | 'java' | 'javascript';
-export const CODE_LANGS: readonly CodeLang[] = ['python', 'cpp', 'java', 'javascript'];
 
 export type CodeHint = Omit<CodeHintInput, 'code'> & { code: Record<CodeLang, string> };
 export type Hint = IntuitionHint | WalkthroughHint | CodeHint;
@@ -181,6 +181,26 @@ export type FullProblem = Omit<FullProblemInput, 'approaches' | 'stub'> & {
 };
 export type StubProblem = Omit<StubProblemInput, 'stub'> & { isStub: true };
 export type Problem = FullProblem | StubProblem;
+
+/** What lists, the drawer and topic pages need: meta plus a few counts. */
+export type ProblemSummary = ProblemMeta & { isStub: boolean; hintCount: number; approachCount: number };
+
+export function toSummary(p: Problem): ProblemSummary {
+  const { order, slug, title, leetcodeNumber, leetcodeUrl, difficulty, topics, primaryTopic } = p;
+  return {
+    order,
+    slug,
+    title,
+    ...(leetcodeNumber !== undefined ? { leetcodeNumber } : {}),
+    leetcodeUrl,
+    difficulty,
+    topics,
+    primaryTopic,
+    isStub: p.isStub,
+    hintCount: p.isStub ? 0 : p.approaches.reduce((n, a) => n + a.hints.length, 0),
+    approachCount: p.isStub ? 0 : p.approaches.length,
+  };
+}
 
 /* ------------------------------------------------------------------ */
 /*  Authoring helpers (identity functions that give type-checking)     */

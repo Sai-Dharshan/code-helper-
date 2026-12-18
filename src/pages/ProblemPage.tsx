@@ -15,12 +15,13 @@ import { CompareView } from '../components/CompareView';
 import { ApproachCards, HintPanel } from '../components/HintPanel';
 import { ProblemsDrawer } from '../components/ProblemsDrawer';
 import { useToast } from '../components/Toast';
-import { DifficultyPill, Md, TopicChip, prettyMath } from '../components/ui';
+import { DifficultyPill, TopicChip } from '../components/ui';
+import { Md, prettyMath } from '../components/Markdown';
 import { SITE_NAME } from '../config';
 import { useHotkeys } from '../hooks/useHotkeys';
-import { getProblem, neighbours, relatedProblems } from '../lib/loadProblems';
+import { getProblem, loadProblem, neighbours, relatedProblems } from '../lib/loadProblems';
 import { revealHints, revealedCount, setLastVisited, toggleBookmark, toggleSolved, useProgress } from '../lib/progress';
-import type { FullProblem, Problem } from '../lib/schema';
+import type { FullProblem, Problem, ProblemSummary } from '../lib/schema';
 import { comparisonToMarkdown, copyText } from '../lib/share';
 import { approachColor } from '../lib/theme';
 import NotFound from './NotFound';
@@ -40,10 +41,33 @@ export default function ProblemPage() {
 
 type Tab = 'hints' | 'compare';
 
-function ProblemView({ problem }: { problem: Problem }) {
+/** Full content arrives as its own chunk; the summary renders the top bar meanwhile. */
+function useFullProblem(slug: string): { problem?: Problem; error?: string } {
+  const [state, setState] = useState<{ slug: string; problem?: Problem; error?: string }>({ slug });
+  useEffect(() => {
+    let live = true;
+    loadProblem(slug).then(
+      (problem) => live && setState({ slug, problem }),
+      (e: unknown) => live && setState({ slug, error: e instanceof Error ? e.message : String(e) }),
+    );
+    return () => {
+      live = false;
+    };
+  }, [slug]);
+  return state.slug === slug ? state : {};
+}
+
+function ProblemView({ problem }: { problem: ProblemSummary }) {
   const navigate = useNavigate();
   const [drawerOpen, setDrawerOpen] = useState(false);
   const { prev, next } = neighbours(problem.slug);
+  const full = useFullProblem(problem.slug);
+
+  // warm the neighbours so [ and ] feel instant
+  useEffect(() => {
+    if (!full.problem) return;
+    for (const n of [prev, next]) if (n && !n.isStub) loadProblem(n.slug).catch(() => {});
+  }, [full.problem, prev, next]);
 
   useEffect(() => {
     document.title = `${problem.title} · ${SITE_NAME}`;
@@ -59,7 +83,15 @@ function ProblemView({ problem }: { problem: Problem }) {
   return (
     <div className="min-h-screen">
       <TopBar problem={problem} prev={prev} next={next} onOpenDrawer={() => setDrawerOpen(true)} />
-      {problem.isStub ? <StubBody problem={problem} /> : <FullBody problem={problem} drawerOpen={drawerOpen} />}
+      {problem.isStub ? (
+        <StubBody problem={problem} />
+      ) : full.problem && !full.problem.isStub ? (
+        <FullBody problem={full.problem} drawerOpen={drawerOpen} />
+      ) : full.error ? (
+        <LoadError message={full.error} />
+      ) : (
+        <LoadingBody />
+      )}
       <ProblemsDrawer open={drawerOpen} onClose={() => setDrawerOpen(false)} currentSlug={problem.slug} />
     </div>
   );
@@ -75,9 +107,9 @@ function TopBar({
   next,
   onOpenDrawer,
 }: {
-  problem: Problem;
-  prev?: Problem;
-  next?: Problem;
+  problem: ProblemSummary;
+  prev?: ProblemSummary;
+  next?: ProblemSummary;
   onOpenDrawer: () => void;
 }) {
   const progress = useProgress();
@@ -404,7 +436,7 @@ function ProgressCard({ revealed, total, color, name }: { revealed: number; tota
   );
 }
 
-function RelatedCard({ problem }: { problem: Problem }) {
+function RelatedCard({ problem }: { problem: Pick<ProblemSummary, 'slug' | 'topics' | 'primaryTopic'> }) {
   const related = relatedProblems(problem);
   if (!related.length) return null;
   return (
@@ -432,7 +464,7 @@ function RelatedCard({ problem }: { problem: Problem }) {
 /*  Stub problems (content arrives in a later phase)                   */
 /* ------------------------------------------------------------------ */
 
-function StubBody({ problem }: { problem: Problem }) {
+function StubBody({ problem }: { problem: ProblemSummary }) {
   return (
     <div className="mx-auto grid w-full max-w-[1320px] grid-cols-[minmax(0,1fr)] gap-5 px-4 py-5 sm:px-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.85fr)] lg:items-start lg:gap-6 lg:py-6">
       <aside className="space-y-4">
@@ -471,6 +503,58 @@ function StubBody({ problem }: { problem: Problem }) {
           Start Solving <ArrowRight size={15} aria-hidden />
         </a>
       </section>
+    </div>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/*  Loading and error states                                           */
+/* ------------------------------------------------------------------ */
+
+function LoadingBody() {
+  const bar = 'animate-pulse rounded bg-stone-200/70';
+  return (
+    <div
+      className="mx-auto grid w-full max-w-[1320px] grid-cols-[minmax(0,1fr)] gap-5 px-4 py-5 sm:px-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.85fr)] lg:gap-6 lg:py-6"
+      aria-busy="true"
+      aria-label="Loading problem"
+    >
+      <div className="card space-y-3 p-4">
+        <div className={`${bar} h-4 w-1/3`} />
+        <div className={`${bar} h-3 w-full`} />
+        <div className={`${bar} h-3 w-5/6`} />
+        <div className={`${bar} h-24 w-full`} />
+      </div>
+      <div className="space-y-4">
+        <div className={`${bar} h-11 w-80 max-w-full`} />
+        <div className="flex gap-3">
+          {[0, 1, 2].map((i) => (
+            <div key={i} className={`${bar} h-20 w-[216px] shrink-0`} />
+          ))}
+        </div>
+        <div className="card space-y-3 p-6">
+          <div className={`${bar} h-3 w-48`} />
+          <div className={`${bar} h-6 w-32`} />
+          <div className={`${bar} h-28 w-full`} />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function LoadError({ message }: { message: string }) {
+  return (
+    <div className="mx-auto max-w-xl px-4 py-16 text-center" role="alert">
+      <p className="eyebrow">Something went wrong</p>
+      <h2 className="mt-2 text-xl font-medium">This problem could not be loaded</h2>
+      <pre className="mt-4 whitespace-pre-wrap rounded-lg border border-line bg-white p-3 text-left font-mono text-xs text-stone-600">{message}</pre>
+      <button
+        type="button"
+        onClick={() => window.location.reload()}
+        className="mt-4 inline-flex h-9 items-center rounded-lg bg-ink px-4 text-sm font-medium text-white hover:bg-stone-800"
+      >
+        Try again
+      </button>
     </div>
   );
 }

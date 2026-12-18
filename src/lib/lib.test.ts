@@ -13,7 +13,7 @@ import {
 } from './progress';
 import { parsePythonRegions, toDisplay } from './pythonRegions';
 import { DEFAULT_FILTERS, applyFilters, filtersToParams, fuzzyScore, groupByPrimaryTopic, parseFilters } from './search';
-import type { Problem } from './schema';
+import type { ProblemSummary } from './schema';
 import { code, dedent } from './text';
 
 describe('complexity', () => {
@@ -152,7 +152,7 @@ describe('problemCore cross-checks', () => {
 });
 
 describe('search & filters', () => {
-  const mk = (order: number, title: string, difficulty: Problem['difficulty'], topics: string[], lc: number): Problem => ({
+  const mk = (order: number, title: string, difficulty: ProblemSummary['difficulty'], topics: string[], lc: number): ProblemSummary => ({
     order,
     slug: title.toLowerCase().replace(/\s+/g, '-'),
     title,
@@ -161,7 +161,9 @@ describe('search & filters', () => {
     difficulty,
     topics,
     primaryTopic: topics[0],
-    isStub: true,
+    isStub: false,
+    hintCount: 0,
+    approachCount: 0,
   });
   const list = [
     mk(1, 'Spiral Matrix', 'Medium', ['matrix', 'simulation', 'array'], 54),

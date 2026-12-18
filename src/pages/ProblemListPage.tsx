@@ -4,9 +4,10 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { DifficultyPill, ProgressRing, TopicChip } from '../components/ui';
 import { SITE_NAME } from '../config';
 import { useHotkeys } from '../hooks/useHotkeys';
-import { ACTIVE_TOPICS, PROBLEMS, getProblem, totalHints, type TopicStats } from '../lib/loadProblems';
+import { ACTIVE_TOPICS, PROBLEMS, getProblem, type TopicStats } from '../lib/loadProblems';
 import { openedHints, toggleBookmark, toggleSolved, useProgress } from '../lib/progress';
-import { DIFFICULTIES, type Problem } from '../lib/schema';
+import { DIFFICULTIES } from '../lib/constants';
+import type { ProblemSummary } from '../lib/schema';
 import {
   SORTS,
   STATUSES,
@@ -276,7 +277,7 @@ export default function ProblemListPage({ lockedTopic }: { lockedTopic?: TopicSt
   );
 }
 
-function ProblemRows({ problems }: { problems: Problem[] }) {
+function ProblemRows({ problems }: { problems: ProblemSummary[] }) {
   const progress = useProgress();
   return (
     <ul className="card divide-y divide-line overflow-hidden">
@@ -310,7 +311,7 @@ function ProblemRows({ problems }: { problems: Problem[] }) {
             </div>
             <DifficultyPill difficulty={p.difficulty} className="w-[62px] shrink-0 justify-center" />
             <span className="hidden w-4 sm:inline-flex">
-              <ProgressRing value={openedHints(progress, p.slug)} total={totalHints(p)} />
+              <ProgressRing value={openedHints(progress, p.slug)} total={p.hintCount} />
             </span>
             <button
               type="button"

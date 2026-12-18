@@ -13,32 +13,13 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
-import { pathToFileURL } from 'node:url';
-import { buildProblems } from '../src/lib/problemCore';
+import { loadContent } from './content';
 
 const root = path.resolve(import.meta.dirname, '..');
 const strict = process.argv.includes('--strict');
 const rel = (...p: string[]) => path.join(root, ...p);
 
-const problemDir = rel('src/content/problems');
-const files = fs.readdirSync(problemDir).filter((f) => f.endsWith('.ts')).sort();
-
-const modules = await Promise.all(
-  files.map(async (f) => {
-    const mod = (await import(pathToFileURL(path.join(problemDir, f)).href)) as { default?: unknown };
-    return { file: `src/content/problems/${f}`, data: mod.default };
-  }),
-);
-
-const pyDir = rel('solutions/python');
-const pythonSources: Record<string, string> = Object.fromEntries(
-  fs
-    .readdirSync(pyDir)
-    .filter((f) => f.endsWith('.py'))
-    .map((f) => [f.replace(/\.py$/, ''), fs.readFileSync(path.join(pyDir, f), 'utf8')]),
-);
-
-const { problems, errors, warnings } = buildProblems(modules, pythonSources);
+const { files, pythonSources, problems, errors, warnings } = await loadContent(root);
 
 const known = new Set(problems.map((p) => p.slug));
 for (const slug of Object.keys(pythonSources)) {
