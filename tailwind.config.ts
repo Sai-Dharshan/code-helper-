@@ -36,7 +36,9 @@ export default {
         body: v('--text-body'),
         secondary: v('--text-secondary'),
         muted: v('--text-muted'),
+        /** Decorative only (separators); never for text people need to read. */
         faint: v('--text-faint'),
+        placeholder: v('--text-placeholder'),
         ghost: v('--text-ghost'),
         'primary-fg': v('--primary-fg'),
         inverse: v('--inverse-fg'),
@@ -47,7 +49,7 @@ export default {
         'line-strong': v('--border-strong'),
         'line-stronger': v('--border-stronger'),
         'line-subtle': v('--border-subtle'),
-        /** Form fields: the same as `line` in light; 3:1 against the card in dark. */
+        /** Form fields: at least 3:1 against the card in both themes. */
         input: v('--border-input'),
         primary: v('--primary'),
       },

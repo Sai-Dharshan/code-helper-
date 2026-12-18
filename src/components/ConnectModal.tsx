@@ -119,7 +119,7 @@ function Dialog({ id, onClose, initialUsername }: { id: PlatformId; onClose: () 
               aria-invalid={showInvalid}
               aria-describedby={hintId}
               placeholder="username"
-              className={`h-10 min-w-0 flex-1 rounded-lg border bg-card px-3 font-mono text-sm placeholder:text-faint ${showInvalid ? 'border-rose-300 dark:border-rose-500/40' : 'border-input'}`}
+              className={`h-10 min-w-0 flex-1 rounded-lg border bg-card px-3 font-mono text-sm placeholder:text-placeholder ${showInvalid ? 'border-rose-300 dark:border-rose-500/40' : 'border-input'}`}
             />
             <button
               type="button"

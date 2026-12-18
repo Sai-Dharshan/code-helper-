@@ -24,13 +24,14 @@
     --border-strong: 214 211 209;
     --border-stronger: 168 162 158;
     --border-subtle: 245 245 244;
-    --border-input: 231 229 228;
+    --border-input: 140 133 128;
     --text-primary: 17 17 17;
     --text-strong: 41 37 36;
     --text-body: 68 64 60;
     --text-secondary: 87 83 78;
     --text-muted: 120 113 108;
     --text-faint: 168 162 158;
+    --text-placeholder: 120 113 108;
     --text-ghost: 214 211 209;
     --primary: 17 17 17;
     --primary-fg: 255 255 255;
@@ -80,7 +81,8 @@
     --text-body: 231 229 228;
     --text-secondary: 214 211 209;
     --text-muted: 168 162 158;
-    --text-faint: 150 143 138;
+    --text-faint: 120 113 108;
+    --text-placeholder: 150 143 138;
     --text-ghost: 87 83 78;
     --primary: 250 250 249;
     --primary-fg: 17 17 17;

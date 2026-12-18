@@ -45,7 +45,7 @@ export function badgeClasses(badge: string): string {
 
 export const TIP_STYLE: Record<TipKind, { ring: string; label: string }> = {
   prefer: { ring: 'bg-emerald-50 dark:bg-emerald-500/10 text-emerald-600 dark:text-emerald-300', label: 'Prefer' },
-  optimize: { ring: 'bg-sky-50 dark:bg-sky-500/10 text-sky-500 dark:text-sky-400', label: 'Optimize' },
+  optimize: { ring: 'bg-sky-50 dark:bg-sky-500/10 text-sky-600 dark:text-sky-400', label: 'Optimize' },
   avoid: { ring: 'bg-rose-50 dark:bg-rose-500/10 text-rose-500 dark:text-rose-400', label: 'Avoid' },
-  watch: { ring: 'bg-amber-50 dark:bg-amber-500/10 text-amber-500 dark:text-amber-400', label: 'Watch' },
+  watch: { ring: 'bg-amber-50 dark:bg-amber-500/10 text-amber-700 dark:text-amber-400', label: 'Watch' },
 };

@@ -132,7 +132,7 @@ function NameField({ value }: { value: string }) {
         autoComplete="name"
         placeholder="e.g. Sam Rivera"
         onChange={(e) => setDisplayName(e.target.value)}
-        className="mt-1.5 h-10 w-full max-w-sm rounded-lg border border-input bg-card px-3 text-sm placeholder:text-faint"
+        className="mt-1.5 h-10 w-full max-w-sm rounded-lg border border-input bg-card px-3 text-sm placeholder:text-placeholder"
       />
       <p className="mt-1.5 text-xs text-muted">Saved as you type.</p>
     </div>

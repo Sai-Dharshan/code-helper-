@@ -26,7 +26,7 @@ export function CompareView({ problem, onPick }: { problem: FullProblem; onPick:
         <p className="flex items-center gap-2 text-xs font-medium uppercase tracking-eyebrow text-pick-gold">
           <Trophy size={15} aria-hidden /> Editor's pick
           {pickIndex >= 0 && (
-            <span className="normal-case tracking-normal text-muted">· {problem.approaches[pickIndex].name}</span>
+            <span className="normal-case tracking-normal text-inverse-faint">· {problem.approaches[pickIndex].name}</span>
           )}
         </p>
         <h3 id="editors-pick" className="mt-2.5 text-2xl font-semibold tracking-tight sm:text-[26px]">
@@ -60,7 +60,7 @@ export function CompareView({ problem, onPick }: { problem: FullProblem; onPick:
                   <span className="h-2 w-2 rounded-full" style={{ backgroundColor: color }} aria-hidden />
                   <span className="flex items-center gap-1.5">
                     {a.recommended && (
-                      <span title="Recommended" className="text-amber-500 dark:text-amber-400">
+                      <span title="Recommended" className="text-amber-600 dark:text-amber-400">
                         <Trophy size={16} aria-hidden />
                         <span className="sr-only">Recommended</span>
                       </span>
