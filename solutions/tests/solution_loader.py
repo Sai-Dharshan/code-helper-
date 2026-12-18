@@ -6,7 +6,7 @@ solutions/cases/<slug>.json:
     "args": ["list", "int"],           # optional per-argument kinds (default "value")
     "returns": "list",                 # optional return kind (default "value")
     "inplace": 0,                      # optional: compare this argument after the call
-    "compare": "exact",                # exact | unordered | unordered-nested | approx
+    "compare": "exact",                # exact | unordered | unordered-nested | approx | one-of
     "cases": [{ "name": "example 1", "args": [...], "expected": ... }]
   }
 Design problems use "class": "MinStack" and cases of
@@ -98,6 +98,8 @@ def from_py(kind: str, value: Any) -> Any:
 
 
 def same(actual: Any, expected: Any, mode: str = "exact") -> bool:
+    if mode == "one-of":  # several answers are valid; expected lists them all
+        return actual in expected
     if mode == "approx":
         return math.isclose(actual, expected, rel_tol=1e-6, abs_tol=1e-5)
     if mode == "unordered":

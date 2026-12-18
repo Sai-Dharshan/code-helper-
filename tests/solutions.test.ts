@@ -19,7 +19,7 @@ interface CaseFile {
   args?: string[];
   returns?: string;
   inplace?: number;
-  compare?: 'exact' | 'unordered' | 'unordered-nested' | 'approx';
+  compare?: 'exact' | 'unordered' | 'unordered-nested' | 'approx' | 'one-of';
   cases: Case[];
 }
 
@@ -35,7 +35,8 @@ function compile(code: string, name: string): any {
 
 const sortJson = (xs: unknown[]) => xs.map((x) => JSON.stringify(x)).sort();
 function check(actual: unknown, expected: unknown, mode: CaseFile['compare'], label: string) {
-  if (mode === 'approx') expect(Math.abs((actual as number) - (expected as number)), label).toBeLessThan(1e-5);
+  if (mode === 'one-of') expect((expected as unknown[]).map((e) => JSON.stringify(e)), label).toContain(JSON.stringify(actual));
+  else if (mode === 'approx') expect(Math.abs((actual as number) - (expected as number)), label).toBeLessThan(1e-5);
   else if (mode === 'unordered') expect(sortJson(actual as unknown[]), label).toEqual(sortJson(expected as unknown[]));
   else if (mode === 'unordered-nested') {
     const norm = (xs: number[][]) => xs.map((x) => JSON.stringify([...x].sort((a, b) => a - b))).sort();
