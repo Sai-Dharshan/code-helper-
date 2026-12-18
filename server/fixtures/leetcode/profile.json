@@ -1,0 +1,121 @@
+{
+ "data": {
+  "allQuestionsCount": [
+   {
+    "difficulty": "All",
+    "count": 3400
+   },
+   {
+    "difficulty": "Easy",
+    "count": 850
+   },
+   {
+    "difficulty": "Medium",
+    "count": 1780
+   },
+   {
+    "difficulty": "Hard",
+    "count": 770
+   }
+  ],
+  "matchedUser": {
+   "username": "example_user",
+   "profile": {
+    "ranking": 152340,
+    "userAvatar": "https://assets.leetcode.com/users/default_avatar.jpg"
+   },
+   "submitStats": {
+    "acSubmissionNum": [
+     {
+      "difficulty": "All",
+      "count": 412,
+      "submissions": 980
+     },
+     {
+      "difficulty": "Easy",
+      "count": 160,
+      "submissions": 350
+     },
+     {
+      "difficulty": "Medium",
+      "count": 215,
+      "submissions": 520
+     },
+     {
+      "difficulty": "Hard",
+      "count": 37,
+      "submissions": 110
+     }
+    ],
+    "totalSubmissionNum": [
+     {
+      "difficulty": "All",
+      "count": 440,
+      "submissions": 1600
+     },
+     {
+      "difficulty": "Easy",
+      "count": 165,
+      "submissions": 480
+     },
+     {
+      "difficulty": "Medium",
+      "count": 232,
+      "submissions": 880
+     },
+     {
+      "difficulty": "Hard",
+      "count": 43,
+      "submissions": 240
+     }
+    ]
+   },
+   "submissionCalendar": "{\"1797552000\": 2, \"1797465600\": 5, \"1797292800\": 1, \"1793577600\": 3, \"1748736000\": 4}",
+   "tagProblemCounts": {
+    "advanced": [
+     {
+      "tagName": "Dynamic Programming",
+      "tagSlug": "dynamic-programming",
+      "problemsSolved": 58
+     },
+     {
+      "tagName": "Trie",
+      "tagSlug": "trie",
+      "problemsSolved": 0
+     }
+    ],
+    "intermediate": [
+     {
+      "tagName": "Hash Table",
+      "tagSlug": "hash-table",
+      "problemsSolved": 97
+     },
+     {
+      "tagName": "Greedy",
+      "tagSlug": "greedy",
+      "problemsSolved": 41
+     }
+    ],
+    "fundamental": [
+     {
+      "tagName": "Array",
+      "tagSlug": "array",
+      "problemsSolved": 250
+     },
+     {
+      "tagName": "String",
+      "tagSlug": "string",
+      "problemsSolved": 120
+     }
+    ]
+   }
+  },
+  "userContestRanking": {
+   "attendedContestsCount": 14,
+   "rating": 1687.4231,
+   "globalRanking": 98765,
+   "totalParticipants": 650000,
+   "topPercentage": 15.2
+  }
+ }
+}

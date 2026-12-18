@@ -1,0 +1,41 @@
+{
+ "errors": [
+  {
+   "message": "That user does not exist.",
+   "locations": [
+    {
+     "line": 4,
+     "column": 3
+    }
+   ],
+   "path": [
+    "matchedUser"
+   ],
+   "extensions": {
+    "handled": true
+   }
+  }
+ ],
+ "data": {
+  "allQuestionsCount": [
+   {
+    "difficulty": "All",
+    "count": 3400
+   },
+   {
+    "difficulty": "Easy",
+    "count": 850
+   },
+   {
+    "difficulty": "Medium",
+    "count": 1780
+   },
+   {
+    "difficulty": "Hard",
+    "count": 770
+   }
+  ],
+  "matchedUser": null,
+  "userContestRanking": null
+ }
+}

@@ -1,0 +1,50 @@
+{
+ "status": "OK",
+ "result": [
+  {
+   "contestId": 1850,
+   "contestName": "Codeforces Round 1850 (Div. 2)",
+   "handle": "Example_User",
+   "rank": 4012,
+   "ratingUpdateTimeSeconds": 1782928800,
+   "oldRating": 0,
+   "newRating": 1210
+  },
+  {
+   "contestId": 1870,
+   "contestName": "Codeforces Round 1870 (Div. 2)",
+   "handle": "Example_User",
+   "rank": 2540,
+   "ratingUpdateTimeSeconds": 1786557600,
+   "oldRating": 1210,
+   "newRating": 1388
+  },
+  {
+   "contestId": 1900,
+   "contestName": "Codeforces Round 1900 (Div. 2)",
+   "handle": "Example_User",
+   "rank": 1203,
+   "ratingUpdateTimeSeconds": 1789927200,
+   "oldRating": 1388,
+   "newRating": 1611
+  },
+  {
+   "contestId": 1920,
+   "contestName": "Codeforces Round 1920 (Div. 2)",
+   "handle": "Example_User",
+   "rank": 3302,
+   "ratingUpdateTimeSeconds": 1793383200,
+   "oldRating": 1611,
+   "newRating": 1497
+  },
+  {
+   "contestId": 1950,
+   "contestName": "Codeforces Round 1950 (Div. 2)",
+   "handle": "Example_User",
+   "rank": 2210,
+   "ratingUpdateTimeSeconds": 1796148000,
+   "oldRating": 1497,
+   "newRating": 1543
+  }
+ ]
+}

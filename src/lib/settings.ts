@@ -1,4 +1,5 @@
 import { STORAGE_KEY } from '../config';
+import { clearCachedProfile } from './platforms/client';
 import { PLATFORM_ORDER, PLATFORMS, type PlatformId } from './platforms/meta';
 import { createStore } from './store';
 
@@ -57,11 +58,15 @@ export function setSidebarCollapsed(collapsed: boolean) {
 export function connectAccount(id: PlatformId, username: string): string | null {
   const name = username.trim();
   if (!PLATFORMS[id].usernamePattern.test(name)) return `Usernames are ${PLATFORMS[id].usernameHint}.`;
+  const previous = settingsStore.get().accounts[id]?.username;
+  if (previous?.toLowerCase() !== name.toLowerCase()) clearCachedProfile(id);
   settingsStore.update((s) => ({ ...s, accounts: { ...s.accounts, [id]: { username: name, connectedAt: Date.now() } } }));
   return null;
 }
 
+/** Forget the username and its cached stats. */
 export function disconnectAccount(id: PlatformId) {
+  clearCachedProfile(id);
   settingsStore.update((s) => {
     const accounts = { ...s.accounts };
     delete accounts[id];

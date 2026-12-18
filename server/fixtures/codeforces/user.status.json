@@ -1,0 +1,341 @@
+{
+ "status": "OK",
+ "result": [
+  {
+   "id": 10,
+   "contestId": 1950,
+   "creationTimeSeconds": 1797501600,
+   "relativeTimeSeconds": 2147483647,
+   "problem": {
+    "contestId": 1950,
+    "index": "F",
+    "name": "Problem 1950F",
+    "type": "PROGRAMMING",
+    "tags": [
+     "dp"
+    ],
+    "rating": 1900
+   },
+   "author": {
+    "contestId": 1950,
+    "members": [
+     {
+      "handle": "Example_User"
+     }
+    ],
+    "participantType": "PRACTICE",
+    "ghost": false,
+    "startTimeSeconds": 1797501600
+   },
+   "programmingLanguage": "GNU C++20 (64)",
+   "testset": "TESTS",
+   "passedTestCount": 12,
+   "timeConsumedMillis": 46,
+   "memoryConsumedBytes": 0,
+   "verdict": "TESTING"
+  },
+  {
+   "id": 9,
+   "contestId": 1900,
+   "creationTimeSeconds": 1797415200,
+   "relativeTimeSeconds": 2147483647,
+   "problem": {
+    "contestId": 1900,
+    "index": "A",
+    "name": "Problem 1900A",
+    "type": "PROGRAMMING",
+    "tags": [
+     "implementation",
+     "math"
+    ],
+    "rating": 800
+   },
+   "author": {
+    "contestId": 1900,
+    "members": [
+     {
+      "handle": "Example_User"
+     }
+    ],
+    "participantType": "PRACTICE",
+    "ghost": false,
+    "startTimeSeconds": 1797415200
+   },
+   "programmingLanguage": "GNU C++20 (64)",
+   "testset": "TESTS",
+   "passedTestCount": 12,
+   "timeConsumedMillis": 46,
+   "memoryConsumedBytes": 0,
+   "verdict": "OK"
+  },
+  {
+   "id": 8,
+   "contestId": 1900,
+   "creationTimeSeconds": 1797415500,
+   "relativeTimeSeconds": 2147483647,
+   "problem": {
+    "contestId": 1900,
+    "index": "A",
+    "name": "Problem 1900A",
+    "type": "PROGRAMMING",
+    "tags": [
+     "implementation",
+     "math"
+    ],
+    "rating": 800
+   },
+   "author": {
+    "contestId": 1900,
+    "members": [
+     {
+      "handle": "Example_User"
+     }
+    ],
+    "participantType": "PRACTICE",
+    "ghost": false,
+    "startTimeSeconds": 1797415500
+   },
+   "programmingLanguage": "GNU C++20 (64)",
+   "testset": "TESTS",
+   "passedTestCount": 12,
+   "timeConsumedMillis": 46,
+   "memoryConsumedBytes": 0,
+   "verdict": "OK"
+  },
+  {
+   "id": 7,
+   "contestId": 1900,
+   "creationTimeSeconds": 1797325200,
+   "relativeTimeSeconds": 2147483647,
+   "problem": {
+    "contestId": 1900,
+    "index": "B",
+    "name": "Problem 1900B",
+    "type": "PROGRAMMING",
+    "tags": [
+     "greedy",
+     "sortings"
+    ],
+    "rating": 1300
+   },
+   "author": {
+    "contestId": 1900,
+    "members": [
+     {
+      "handle": "Example_User"
+     }
+    ],
+    "participantType": "PRACTICE",
+    "ghost": false,
+    "startTimeSeconds": 1797325200
+   },
+   "programmingLanguage": "GNU C++20 (64)",
+   "testset": "TESTS",
+   "passedTestCount": 12,
+   "timeConsumedMillis": 46,
+   "memoryConsumedBytes": 0,
+   "verdict": "WRONG_ANSWER"
+  },
+  {
+   "id": 6,
+   "contestId": 1900,
+   "creationTimeSeconds": 1797327000,
+   "relativeTimeSeconds": 2147483647,
+   "problem": {
+    "contestId": 1900,
+    "index": "B",
+    "name": "Problem 1900B",
+    "type": "PROGRAMMING",
+    "tags": [
+     "greedy",
+     "sortings"
+    ],
+    "rating": 1300
+   },
+   "author": {
+    "contestId": 1900,
+    "members": [
+     {
+      "handle": "Example_User"
+     }
+    ],
+    "participantType": "PRACTICE",
+    "ghost": false,
+    "startTimeSeconds": 1797327000
+   },
+   "programmingLanguage": "GNU C++20 (64)",
+   "testset": "TESTS",
+   "passedTestCount": 12,
+   "timeConsumedMillis": 46,
+   "memoryConsumedBytes": 0,
+   "verdict": "OK"
+  },
+  {
+   "id": 5,
+   "contestId": 1850,
+   "creationTimeSeconds": 1796904000,
+   "relativeTimeSeconds": 2147483647,
+   "problem": {
+    "contestId": 1850,
+    "index": "D",
+    "name": "Problem 1850D",
+    "type": "PROGRAMMING",
+    "tags": [
+     "dp",
+     "greedy"
+    ],
+    "rating": 1700
+   },
+   "author": {
+    "contestId": 1850,
+    "members": [
+     {
+      "handle": "Example_User"
+     }
+    ],
+    "participantType": "PRACTICE",
+    "ghost": false,
+    "startTimeSeconds": 1796904000
+   },
+   "programmingLanguage": "GNU C++20 (64)",
+   "testset": "TESTS",
+   "passedTestCount": 12,
+   "timeConsumedMillis": 46,
+   "memoryConsumedBytes": 0,
+   "verdict": "OK"
+  },
+  {
+   "id": 4,
+   "contestId": 1850,
+   "creationTimeSeconds": 1796126400,
+   "relativeTimeSeconds": 2147483647,
+   "problem": {
+    "contestId": 1850,
+    "index": "E",
+    "name": "Problem 1850E",
+    "type": "PROGRAMMING",
+    "tags": [
+     "dfs and similar",
+     "graphs"
+    ],
+    "rating": 2100
+   },
+   "author": {
+    "contestId": 1850,
+    "members": [
+     {
+      "handle": "Example_User"
+     }
+    ],
+    "participantType": "PRACTICE",
+    "ghost": false,
+    "startTimeSeconds": 1796126400
+   },
+   "programmingLanguage": "GNU C++20 (64)",
+   "testset": "TESTS",
+   "passedTestCount": 12,
+   "timeConsumedMillis": 46,
+   "memoryConsumedBytes": 0,
+   "verdict": "TIME_LIMIT_EXCEEDED"
+  },
+  {
+   "id": 3,
+   "contestId": 1850,
+   "creationTimeSeconds": 1796130000,
+   "relativeTimeSeconds": 2147483647,
+   "problem": {
+    "contestId": 1850,
+    "index": "E",
+    "name": "Problem 1850E",
+    "type": "PROGRAMMING",
+    "tags": [
+     "dfs and similar",
+     "graphs"
+    ],
+    "rating": 2100
+   },
+   "author": {
+    "contestId": 1850,
+    "members": [
+     {
+      "handle": "Example_User"
+     }
+    ],
+    "participantType": "PRACTICE",
+    "ghost": false,
+    "startTimeSeconds": 1796130000
+   },
+   "programmingLanguage": "GNU C++20 (64)",
+   "testset": "TESTS",
+   "passedTestCount": 12,
+   "timeConsumedMillis": 46,
+   "memoryConsumedBytes": 0,
+   "verdict": "OK"
+  },
+  {
+   "id": 2,
+   "contestId": 1700,
+   "creationTimeSeconds": 1780300800,
+   "relativeTimeSeconds": 2147483647,
+   "problem": {
+    "contestId": 1700,
+    "index": "C",
+    "name": "Problem 1700C",
+    "type": "PROGRAMMING",
+    "tags": [
+     "brute force"
+    ]
+   },
+   "author": {
+    "contestId": 1700,
+    "members": [
+     {
+      "handle": "Example_User"
+     }
+    ],
+    "participantType": "PRACTICE",
+    "ghost": false,
+    "startTimeSeconds": 1780300800
+   },
+   "programmingLanguage": "GNU C++20 (64)",
+   "testset": "TESTS",
+   "passedTestCount": 12,
+   "timeConsumedMillis": 46,
+   "memoryConsumedBytes": 0,
+   "verdict": "OK"
+  },
+  {
+   "id": 1,
+   "contestId": 1000,
+   "creationTimeSeconds": 1678003200,
+   "relativeTimeSeconds": 2147483647,
+   "problem": {
+    "contestId": 1000,
+    "index": "A",
+    "name": "Problem 1000A",
+    "type": "PROGRAMMING",
+    "tags": [
+     "math"
+    ],
+    "rating": 1000
+   },
+   "author": {
+    "contestId": 1000,
+    "members": [
+     {
+      "handle": "Example_User"
+     }
+    ],
+    "participantType": "PRACTICE",
+    "ghost": false,
+    "startTimeSeconds": 1678003200
+   },
+   "programmingLanguage": "GNU C++20 (64)",
+   "testset": "TESTS",
+   "passedTestCount": 12,
+   "timeConsumedMillis": 46,
+   "memoryConsumedBytes": 0,
+   "verdict": "OK"
+  }
+ ]
+}

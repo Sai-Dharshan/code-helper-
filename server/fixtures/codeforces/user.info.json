@@ -1,0 +1,23 @@
+{
+ "status": "OK",
+ "result": [
+  {
+   "lastName": "",
+   "country": "India",
+   "lastOnlineTimeSeconds": 1797537600,
+   "city": "",
+   "rating": 1543,
+   "friendOfCount": 12,
+   "titlePhoto": "https://userpic.codeforces.org/no-title.jpg",
+   "handle": "Example_User",
+   "avatar": "https://userpic.codeforces.org/no-avatar.jpg",
+   "firstName": "",
+   "contribution": 0,
+   "organization": "",
+   "rank": "specialist",
+   "maxRating": 1611,
+   "registrationTimeSeconds": 1641772800,
+   "maxRank": "expert"
+  }
+ ]
+}
