@@ -86,6 +86,13 @@ export async function fetchProfile<P extends PlatformId>(id: P, username: string
     const offline = typeof navigator !== 'undefined' && navigator.onLine === false;
     throw new ApiError('UPSTREAM_DOWN', offline ? "You're offline." : 'Could not reach the stats service. Check your connection.');
   }
+  // a static-only host (e.g. Netlify) answers /api with the site's index.html
+  if (!(res.headers.get('content-type') ?? '').includes('json')) {
+    throw new ApiError(
+      'UPSTREAM_DOWN',
+      res.ok ? "Live stats aren't available on this deployment (the /api functions run on Vercel)." : `The stats service answered ${res.status} without data.`,
+    );
+  }
   let body: unknown;
   try {
     body = await res.json();
