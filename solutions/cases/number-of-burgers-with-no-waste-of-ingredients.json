@@ -1,0 +1,92 @@
+{
+ "method": "numOfBurgers",
+ "cases": [
+  {
+   "name": "example 1",
+   "args": [
+    16,
+    7
+   ],
+   "expected": [
+    1,
+    6
+   ]
+  },
+  {
+   "name": "example 2",
+   "args": [
+    17,
+    4
+   ],
+   "expected": []
+  },
+  {
+   "name": "example 3",
+   "args": [
+    4,
+    17
+   ],
+   "expected": []
+  },
+  {
+   "name": "nothing at all",
+   "args": [
+    0,
+    0
+   ],
+   "expected": [
+    0,
+    0
+   ]
+  },
+  {
+   "name": "one small",
+   "args": [
+    2,
+    1
+   ],
+   "expected": [
+    0,
+    1
+   ]
+  },
+  {
+   "name": "one jumbo",
+   "args": [
+    4,
+    1
+   ],
+   "expected": [
+    1,
+    0
+   ]
+  },
+  {
+   "name": "odd tomatoes",
+   "args": [
+    5,
+    2
+   ],
+   "expected": []
+  },
+  {
+   "name": "too few cheese",
+   "args": [
+    2,
+    0
+   ],
+   "expected": []
+  },
+  {
+   "name": "max: all jumbo",
+   "args": [
+    10000000,
+    2500000
+   ],
+   "expected": [
+    2500000,
+    0
+   ]
+  }
+ ]
+}

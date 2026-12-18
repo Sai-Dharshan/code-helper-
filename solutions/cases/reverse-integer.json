@@ -1,0 +1,75 @@
+{
+ "method": "reverse",
+ "cases": [
+  {
+   "name": "example 1",
+   "args": [
+    123
+   ],
+   "expected": 321
+  },
+  {
+   "name": "example 2",
+   "args": [
+    -123
+   ],
+   "expected": -321
+  },
+  {
+   "name": "example 3",
+   "args": [
+    120
+   ],
+   "expected": 21
+  },
+  {
+   "name": "zero",
+   "args": [
+    0
+   ],
+   "expected": 0
+  },
+  {
+   "name": "single digit",
+   "args": [
+    7
+   ],
+   "expected": 7
+  },
+  {
+   "name": "overflows",
+   "args": [
+    1534236469
+   ],
+   "expected": 0
+  },
+  {
+   "name": "INT_MIN",
+   "args": [
+    -2147483648
+   ],
+   "expected": 0
+  },
+  {
+   "name": "just fits",
+   "args": [
+    1463847412
+   ],
+   "expected": 2147483641
+  },
+  {
+   "name": "negative just fits",
+   "args": [
+    -2147483412
+   ],
+   "expected": -2143847412
+  },
+  {
+   "name": "10 digits overflow",
+   "args": [
+    1000000003
+   ],
+   "expected": 0
+  }
+ ]
+}

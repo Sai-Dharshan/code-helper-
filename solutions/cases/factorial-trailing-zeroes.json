@@ -1,0 +1,54 @@
+{
+ "method": "trailingZeroes",
+ "cases": [
+  {
+   "name": "example 1",
+   "args": [
+    3
+   ],
+   "expected": 0
+  },
+  {
+   "name": "example 2",
+   "args": [
+    5
+   ],
+   "expected": 1
+  },
+  {
+   "name": "example 3",
+   "args": [
+    0
+   ],
+   "expected": 0
+  },
+  {
+   "name": "25 adds two fives",
+   "args": [
+    25
+   ],
+   "expected": 6
+  },
+  {
+   "name": "hundred",
+   "args": [
+    100
+   ],
+   "expected": 24
+  },
+  {
+   "name": "125",
+   "args": [
+    125
+   ],
+   "expected": 31
+  },
+  {
+   "name": "max",
+   "args": [
+    10000
+   ],
+   "expected": 2499
+  }
+ ]
+}

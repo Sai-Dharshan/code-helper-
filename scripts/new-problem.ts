@@ -164,16 +164,12 @@ class Solution__Optimal:
 # @end
 `;
 
-const test = `import copy
-import random
+const test = `import pytest
 
-import pytest
-
-from solution_loader import approach_classes, case_params, load_cases
+from solution_loader import approach_classes, case_params, cross_check, run_case
 
 SLUG = "${slug}"
 APPROACHES = approach_classes(SLUG)
-METHOD = load_cases(SLUG)["method"]
 
 # TODO: remove this line once the solutions are implemented.
 pytestmark = pytest.mark.skip(reason="${slug}: solutions not implemented yet")
@@ -181,18 +177,12 @@ pytestmark = pytest.mark.skip(reason="${slug}: solutions not implemented yet")
 
 @pytest.mark.parametrize("approach,case", case_params(SLUG))
 def test_cases(approach, case):
-    args = copy.deepcopy(case["args"])
-    assert getattr(APPROACHES[approach](), METHOD)(*args) == case["expected"]
+    run_case(SLUG, approach, case)
 
 
 def test_randomized_cross_check():
-    rng = random.Random(${lc ?? order})
-    brute = getattr(APPROACHES["brute-force"](), METHOD)
-    for _ in range(200):
-        args = [[rng.randint(-5, 5) for _ in range(rng.randint(0, 8))]]  # TODO: shape the input
-        expected = brute(*copy.deepcopy(args))
-        for aid, cls in APPROACHES.items():
-            assert getattr(cls(), METHOD)(*copy.deepcopy(args)) == expected, (aid, args)
+    # TODO: shape the random input; every approach must agree with "brute-force"
+    cross_check(SLUG, lambda r: [[r.randint(-5, 5) for _ in range(r.randint(0, 8))]])
 `;
 
 const cases = {

@@ -1,0 +1,47 @@
+{
+ "method": "coloredCells",
+ "cases": [
+  {
+   "name": "example 1",
+   "args": [
+    1
+   ],
+   "expected": 1
+  },
+  {
+   "name": "example 2",
+   "args": [
+    2
+   ],
+   "expected": 5
+  },
+  {
+   "name": "n = 3",
+   "args": [
+    3
+   ],
+   "expected": 13
+  },
+  {
+   "name": "n = 4",
+   "args": [
+    4
+   ],
+   "expected": 25
+  },
+  {
+   "name": "n = 10",
+   "args": [
+    10
+   ],
+   "expected": 181
+  },
+  {
+   "name": "n = 30",
+   "args": [
+    30
+   ],
+   "expected": 1741
+  }
+ ]
+}

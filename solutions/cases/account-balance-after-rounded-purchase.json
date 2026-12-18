@@ -1,0 +1,68 @@
+{
+ "method": "accountBalanceAfterPurchase",
+ "cases": [
+  {
+   "name": "example 1",
+   "args": [
+    9
+   ],
+   "expected": 90
+  },
+  {
+   "name": "example 2",
+   "args": [
+    15
+   ],
+   "expected": 80
+  },
+  {
+   "name": "free",
+   "args": [
+    0
+   ],
+   "expected": 100
+  },
+  {
+   "name": "everything",
+   "args": [
+    100
+   ],
+   "expected": 0
+  },
+  {
+   "name": "tie rounds up",
+   "args": [
+    5
+   ],
+   "expected": 90
+  },
+  {
+   "name": "rounds down",
+   "args": [
+    4
+   ],
+   "expected": 100
+  },
+  {
+   "name": "95 rounds to 100",
+   "args": [
+    95
+   ],
+   "expected": 0
+  },
+  {
+   "name": "94 rounds to 90",
+   "args": [
+    94
+   ],
+   "expected": 10
+  },
+  {
+   "name": "exact multiple",
+   "args": [
+    10
+   ],
+   "expected": 90
+  }
+ ]
+}

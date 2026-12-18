@@ -1,36 +1,65 @@
 /**
  * Runs every approach's JavaScript snippet against solutions/cases/<slug>.json,
- * the same cases pytest uses for the Python solutions.
- *
- * cases file: { "method": "candy", "compare"?: "unordered",
- *               "cases": [{ "name": "example 1", "args": [[1,0,2]], "expected": 5 }] }
+ * the same cases pytest uses for the Python solutions (see solution_loader.py
+ * for the file format: args/returns kinds, inplace, compare, design ops).
  */
 import { describe, expect, it } from 'vitest';
 import { PROBLEMS, isFull } from '../src/lib/loadProblems';
+import { ListNode, TreeNode, _Node, fromJs, toJs } from './structures';
 
+interface Case {
+  name?: string;
+  args: unknown[];
+  expected: unknown;
+  ops?: string[];
+}
 interface CaseFile {
-  method: string;
-  compare?: 'exact' | 'unordered';
-  cases: { name?: string; args: unknown[]; expected: unknown }[];
+  method?: string;
+  class?: string;
+  args?: string[];
+  returns?: string;
+  inplace?: number;
+  compare?: 'exact' | 'unordered' | 'unordered-nested' | 'approx';
+  cases: Case[];
 }
 
-const caseFiles = import.meta.glob('../solutions/cases/*.json', { eager: true, import: 'default' }) as Record<
-  string,
-  CaseFile
->;
-const casesBySlug = new Map(
-  Object.entries(caseFiles).map(([p, data]) => [p.split('/').pop()!.replace(/\.json$/, ''), data]),
-);
+const caseFiles = import.meta.glob('../solutions/cases/*.json', { eager: true, import: 'default' }) as Record<string, CaseFile>;
+const casesBySlug = new Map(Object.entries(caseFiles).map(([p, d]) => [p.split('/').pop()!.replace(/\.json$/, ''), d]));
 
-function compile(code: string, method: string): (...args: unknown[]) => unknown {
-  // eslint-disable-next-line @typescript-eslint/no-implied-eval
-  const fn = new Function(`${code}\nreturn ${method};`)() as unknown;
-  if (typeof fn !== 'function') throw new Error(`snippet does not define ${method}`);
-  return fn as (...args: unknown[]) => unknown;
+function compile(code: string, name: string): any {
+  // the snippet runs with LeetCode's predefined node classes in scope
+  const fn = new Function('ListNode', 'TreeNode', '_Node', 'Node', `${code}\nreturn ${name};`)(ListNode, TreeNode, _Node, _Node);
+  if (typeof fn !== 'function') throw new Error(`snippet does not define ${name}`);
+  return fn;
 }
 
-const normalize = (v: unknown, mode: CaseFile['compare']) =>
-  mode === 'unordered' && Array.isArray(v) ? [...v].map((x) => JSON.stringify(x)).sort() : v;
+const sortJson = (xs: unknown[]) => xs.map((x) => JSON.stringify(x)).sort();
+function check(actual: unknown, expected: unknown, mode: CaseFile['compare'], label: string) {
+  if (mode === 'approx') expect(Math.abs((actual as number) - (expected as number)), label).toBeLessThan(1e-5);
+  else if (mode === 'unordered') expect(sortJson(actual as unknown[]), label).toEqual(sortJson(expected as unknown[]));
+  else if (mode === 'unordered-nested') {
+    const norm = (xs: number[][]) => xs.map((x) => JSON.stringify([...x].sort((a, b) => a - b))).sort();
+    expect(norm(actual as number[][]), label).toEqual(norm(expected as number[][]));
+  } else expect(actual, label).toEqual(expected);
+}
+
+function runCase(spec: CaseFile, code: string, c: Case) {
+  if (c.ops) {
+    const Cls = compile(code, spec.class!);
+    const args = structuredClone(c.args) as unknown[][];
+    const obj = new Cls(...args[0]);
+    const out: unknown[] = [null];
+    c.ops.slice(1).forEach((op, i) => out.push(fromJs(undefined, obj[op](...args[i + 1]))));
+    expect(out, c.name).toEqual(c.expected);
+    return;
+  }
+  const fn = compile(code, spec.method!);
+  const kinds = spec.args ?? [];
+  const args = (structuredClone(c.args) as unknown[]).map((a, i) => toJs(kinds[i], a));
+  const out = fn(...args);
+  const actual = spec.inplace !== undefined ? fromJs(kinds[spec.inplace], args[spec.inplace]) : fromJs(spec.returns, out);
+  check(actual, c.expected, spec.compare, c.name ?? '');
+}
 
 const full = PROBLEMS.filter(isFull);
 
@@ -40,9 +69,9 @@ describe('JavaScript solutions', () => {
   });
 
   for (const p of full) {
-    const cases = casesBySlug.get(p.slug);
+    const spec = casesBySlug.get(p.slug);
     describe(p.slug, () => {
-      if (!cases || JSON.stringify(cases).includes('TODO')) {
+      if (!spec || JSON.stringify(spec).includes('TODO')) {
         it.todo('cases not written yet');
         return;
       }
@@ -53,12 +82,8 @@ describe('JavaScript solutions', () => {
           it.todo(`${a.id}: JavaScript not written yet`);
           continue;
         }
-        it(`${a.id} passes ${cases.cases.length} cases`, () => {
-          const fn = compile(hint.code.javascript, cases.method);
-          for (const c of cases.cases) {
-            const args = structuredClone(c.args);
-            expect(normalize(fn(...args), cases.compare), c.name).toEqual(normalize(c.expected, cases.compare));
-          }
+        it(`${a.id} passes ${spec.cases.length} cases`, () => {
+          for (const c of spec.cases) runCase(spec, hint.code.javascript, c);
         });
       }
     });

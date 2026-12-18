@@ -1,0 +1,61 @@
+{
+ "method": "countPrimes",
+ "cases": [
+  {
+   "name": "example 1",
+   "args": [
+    10
+   ],
+   "expected": 4
+  },
+  {
+   "name": "example 2",
+   "args": [
+    0
+   ],
+   "expected": 0
+  },
+  {
+   "name": "example 3",
+   "args": [
+    1
+   ],
+   "expected": 0
+  },
+  {
+   "name": "n = 2 (strictly less)",
+   "args": [
+    2
+   ],
+   "expected": 0
+  },
+  {
+   "name": "n = 3",
+   "args": [
+    3
+   ],
+   "expected": 1
+  },
+  {
+   "name": "prime n is excluded",
+   "args": [
+    13
+   ],
+   "expected": 5
+  },
+  {
+   "name": "hundred",
+   "args": [
+    100
+   ],
+   "expected": 25
+  },
+  {
+   "name": "ten thousand",
+   "args": [
+    10000
+   ],
+   "expected": 1229
+  }
+ ]
+}
