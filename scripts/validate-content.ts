@@ -60,9 +60,9 @@ for (const p of problems) {
     errors.push(`${p.slug}: missing solutions/cases/${p.slug}.json`);
   } else {
     try {
-      const cases = JSON.parse(fs.readFileSync(casesPath, 'utf8')) as { method?: unknown; cases?: unknown[] };
-      if (typeof cases.method !== 'string' && !Array.isArray((cases as { ops?: unknown }).ops)) {
-        errors.push(`${p.slug}: cases file needs a "method" name`);
+      const cases = JSON.parse(fs.readFileSync(casesPath, 'utf8')) as { method?: unknown; class?: unknown; cases?: unknown[] };
+      if (typeof cases.method !== 'string' && typeof cases.class !== 'string') {
+        errors.push(`${p.slug}: cases file needs a "method" name (or "class" for design problems)`);
       }
       const n = Array.isArray(cases.cases) ? cases.cases.length : 0;
       const need = p.examples.length + 3;
