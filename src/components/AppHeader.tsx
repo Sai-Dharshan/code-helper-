@@ -1,6 +1,7 @@
 import { Map as MapIcon } from 'lucide-react';
 import { Link, NavLink } from 'react-router-dom';
 import { SITE_NAME } from '../config';
+import { SettingsMenu } from './SettingsMenu';
 
 const navClass = ({ isActive }: { isActive: boolean }) =>
   `rounded-md px-3 py-1.5 text-sm transition-colors ${isActive ? 'bg-stone-100 font-medium text-ink' : 'text-stone-500 hover:text-ink'}`;
@@ -23,6 +24,9 @@ export function AppHeader() {
             Topics
           </NavLink>
         </nav>
+        <div className="ml-auto">
+          <SettingsMenu />
+        </div>
       </div>
     </header>
   );
