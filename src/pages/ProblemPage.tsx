@@ -119,7 +119,7 @@ function TopBar({
   const solved = !!progress.solved[problem.slug];
   const bookmarked = !!progress.bookmarks[problem.slug];
   const iconBtn =
-    'inline-flex h-8 w-8 items-center justify-center rounded-md text-stone-500 transition-colors hover:bg-stone-100 hover:text-ink aria-disabled:pointer-events-none aria-disabled:opacity-30';
+    'inline-flex h-8 w-8 items-center justify-center rounded-md text-muted transition-colors hover:bg-muted hover:text-primary aria-disabled:pointer-events-none aria-disabled:opacity-30';
 
   return (
     <ShellTopBar
@@ -149,7 +149,7 @@ function TopBar({
       <button
         type="button"
         onClick={onOpenDrawer}
-        className="inline-flex h-8 items-center gap-1.5 rounded-md border border-line px-2.5 text-sm text-stone-700 transition-colors hover:border-stone-300 hover:text-ink"
+        className="inline-flex h-8 items-center gap-1.5 rounded-md border border-line px-2.5 text-sm text-body transition-colors hover:border-line-strong hover:text-primary"
         title="All problems  /"
       >
         <List size={15} aria-hidden />
@@ -162,7 +162,7 @@ function TopBar({
         aria-label={bookmarked ? 'Remove bookmark' : 'Bookmark this problem'}
         className={iconBtn}
       >
-        <Bookmark size={16} className={bookmarked ? 'fill-ink text-ink' : ''} aria-hidden />
+        <Bookmark size={16} className={bookmarked ? 'fill-primary text-primary' : ''} aria-hidden />
       </button>
       <button
         type="button"
@@ -170,8 +170,8 @@ function TopBar({
         aria-pressed={solved}
         className={`inline-flex h-8 items-center gap-1.5 rounded-md border px-2.5 text-sm transition-colors ${
           solved
-            ? 'border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100'
-            : 'border-line text-stone-700 hover:border-stone-300 hover:text-ink'
+            ? 'border-emerald-200 dark:border-emerald-500/25 bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-500/20'
+            : 'border-line text-body hover:border-line-strong hover:text-primary'
         }`}
       >
         <Check size={15} aria-hidden />
@@ -182,7 +182,7 @@ function TopBar({
         href={problem.leetcodeUrl}
         target="_blank"
         rel="noreferrer"
-        className="inline-flex h-8 items-center gap-1.5 rounded-md bg-ink px-3 text-sm font-medium text-white transition-colors hover:bg-stone-800"
+        className="inline-flex h-8 items-center gap-1.5 rounded-md bg-primary px-3 text-sm font-medium text-primary-fg transition-colors hover:bg-primary-hover"
       >
         <span className="hidden sm:inline">Start Solving</span>
         <span className="sm:hidden">Solve</span>
@@ -271,7 +271,7 @@ function FullBody({ problem, drawerOpen }: { problem: FullProblem; drawerOpen: b
 
       <section ref={panelTop} className="min-w-0 scroll-mt-20" aria-label="Solution guide">
         <div className="flex items-center justify-between gap-3">
-          <div role="tablist" aria-label="View" className="inline-flex gap-1 rounded-xl border border-line bg-white p-1">
+          <div role="tablist" aria-label="View" className="inline-flex gap-1 rounded-xl border border-line bg-card p-1">
             {(
               [
                 ['hints', 'Guided Hints', Lightbulb],
@@ -287,7 +287,7 @@ function FullBody({ problem, drawerOpen }: { problem: FullProblem; drawerOpen: b
                 aria-controls={`panel-${id}`}
                 onClick={() => update({ tab: id })}
                 className={`inline-flex h-9 items-center gap-2 whitespace-nowrap rounded-lg px-3 text-sm font-medium transition-colors sm:px-3.5 ${
-                  tab === id ? 'bg-ink text-white' : 'text-stone-600 hover:bg-stone-50 hover:text-ink'
+                  tab === id ? 'bg-primary text-primary-fg' : 'text-secondary hover:bg-subtle hover:text-primary'
                 }`}
               >
                 <Icon size={15} aria-hidden />
@@ -300,7 +300,7 @@ function FullBody({ problem, drawerOpen }: { problem: FullProblem; drawerOpen: b
             type="button"
             onClick={saveComparison}
             aria-label="Save comparison (copies markdown)"
-            className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-md px-1 text-xs text-stone-500 transition-colors hover:text-ink"
+            className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-md px-1 text-xs text-muted transition-colors hover:text-primary"
           >
             <Copy size={13} aria-hidden /> <span className="max-sm:hidden">Save comparison</span>
           </button>
@@ -342,10 +342,10 @@ function CardHeader({ title, open, onToggle, controls }: { title: string; open: 
       className={`flex w-full items-center justify-between px-4 py-3.5 text-left ${open ? 'border-b border-line' : ''}`}
     >
       <span className="flex items-center gap-2.5">
-        <span className="h-4 w-[3px] rounded-full bg-ink" aria-hidden />
+        <span className="h-4 w-[3px] rounded-full bg-primary" aria-hidden />
         <span className="text-[15px] font-medium">{title}</span>
       </span>
-      <ChevronRight size={16} className={`text-stone-500 transition-transform ${open ? 'rotate-90' : ''}`} aria-hidden />
+      <ChevronRight size={16} className={`text-muted transition-transform ${open ? 'rotate-90' : ''}`} aria-hidden />
     </button>
   );
 }
@@ -357,31 +357,31 @@ function ProblemCard({ problem }: { problem: FullProblem }) {
       <CardHeader title="Problem" open={open} onToggle={() => setOpen((o) => !o)} controls="problem-body" />
       {open && (
         <div id="problem-body" className="px-4 pb-4 pt-4">
-          <h1 className="text-[15px] font-semibold text-ink">{problem.title}</h1>
-          <Md className="mt-3 text-sm leading-relaxed text-stone-700">{problem.statement}</Md>
+          <h1 className="text-[15px] font-semibold text-primary">{problem.title}</h1>
+          <Md className="mt-3 text-sm leading-relaxed text-body">{problem.statement}</Md>
 
           <div className="mt-4 space-y-3">
             {problem.examples.map((ex, i) => (
-              <div key={i} className="rounded-lg border border-line bg-stone-50/70 px-3 py-3 font-mono text-[12.5px] leading-relaxed [overflow-wrap:anywhere]">
-                <p className="font-sans text-[11px] uppercase tracking-wider text-stone-500">Example {i + 1}</p>
+              <div key={i} className="rounded-lg border border-line bg-subtle/70 px-3 py-3 font-mono text-[12.5px] leading-relaxed [overflow-wrap:anywhere]">
+                <p className="font-sans text-[11px] uppercase tracking-wider text-muted">Example {i + 1}</p>
                 <p className="mt-1">
-                  <span className="text-stone-500">Input: </span>
-                  <span className="whitespace-pre-wrap text-ink">{ex.input}</span>
+                  <span className="text-muted">Input: </span>
+                  <span className="whitespace-pre-wrap text-primary">{ex.input}</span>
                 </p>
                 <p>
-                  <span className="text-stone-500">Output: </span>
-                  <span className="whitespace-pre-wrap text-emerald-700">{ex.output}</span>
+                  <span className="text-muted">Output: </span>
+                  <span className="whitespace-pre-wrap text-emerald-700 dark:text-emerald-300">{ex.output}</span>
                 </p>
                 {ex.explanation && (
-                  <Md className="mt-1 text-stone-500 [&_code]:bg-transparent [&_code]:px-0">{ex.explanation}</Md>
+                  <Md className="mt-1 text-muted [&_code]:bg-transparent [&_code]:px-0">{ex.explanation}</Md>
                 )}
               </div>
             ))}
           </div>
 
           <div className="mt-4 border-t border-line pt-3">
-            <h2 className="text-[13px] font-medium text-ink">Constraints</h2>
-            <ul className="mt-1.5 list-disc space-y-1 pl-5 text-xs text-stone-600 marker:text-stone-500">
+            <h2 className="text-[13px] font-medium text-primary">Constraints</h2>
+            <ul className="mt-1.5 list-disc space-y-1 pl-5 text-xs text-secondary marker:text-muted">
               {problem.constraints.map((c, i) => (
                 <li key={i}>
                   <Md inline>{prettyMath(c)}</Md>
@@ -399,8 +399,8 @@ function ProgressCard({ revealed, total, color, name }: { revealed: number; tota
   return (
     <section className="card px-4 py-3.5" aria-label="Your progress">
       <div className="flex items-center justify-between text-[13px]">
-        <span className="text-stone-700">Your progress</span>
-        <span className="font-mono text-xs text-stone-500">
+        <span className="text-body">Your progress</span>
+        <span className="font-mono text-xs text-muted">
           {revealed}/{total}
         </span>
       </div>
@@ -416,7 +416,7 @@ function ProgressCard({ revealed, total, color, name }: { revealed: number; tota
           <span
             key={i}
             className="h-1.5 flex-1 rounded-full transition-colors"
-            style={{ backgroundColor: i < revealed ? color : '#E7E5E4' }}
+            style={{ backgroundColor: i < revealed ? color : 'rgb(var(--bg-track-strong))' }}
           />
         ))}
       </div>
@@ -429,7 +429,7 @@ function RelatedCard({ problem }: { problem: Pick<ProblemSummary, 'slug' | 'topi
   if (!related.length) return null;
   return (
     <section className="card px-4 py-3.5" aria-labelledby="related-title">
-      <h2 id="related-title" className="text-[13px] text-stone-700">
+      <h2 id="related-title" className="text-[13px] text-body">
         Related problems
       </h2>
       <div className="mt-2.5 flex flex-wrap gap-1.5">
@@ -437,9 +437,9 @@ function RelatedCard({ problem }: { problem: Pick<ProblemSummary, 'slug' | 'topi
           <Link
             key={r.slug}
             to={`/problems/${r.slug}`}
-            className="inline-flex items-center gap-1.5 rounded-full border border-line bg-white px-2.5 py-1 text-xs text-stone-700 transition-colors hover:border-stone-300 hover:text-ink"
+            className="inline-flex items-center gap-1.5 rounded-full border border-line bg-card px-2.5 py-1 text-xs text-body transition-colors hover:border-line-strong hover:text-primary"
           >
-            <span className="font-mono text-[10px] text-stone-500">#{r.order}</span>
+            <span className="font-mono text-[10px] text-muted">#{r.order}</span>
             {r.title}
           </Link>
         ))}
@@ -458,12 +458,12 @@ function StubBody({ problem }: { problem: ProblemSummary }) {
       <aside className="space-y-4">
         <section className="card overflow-hidden">
           <div className="flex items-center gap-2.5 border-b border-line px-4 py-3.5">
-            <span className="h-4 w-[3px] rounded-full bg-ink" aria-hidden />
+            <span className="h-4 w-[3px] rounded-full bg-primary" aria-hidden />
             <span className="text-[15px] font-medium">Problem</span>
           </div>
           <div className="px-4 py-4">
             <h1 className="text-[15px] font-semibold">{problem.title}</h1>
-            <p className="mt-1 text-xs text-stone-500">
+            <p className="mt-1 text-xs text-muted">
               #{problem.order} in the sheet{problem.leetcodeNumber ? ` · LeetCode ${problem.leetcodeNumber}` : ''}
             </p>
             <div className="mt-3 flex flex-wrap gap-1.5">
@@ -478,7 +478,7 @@ function StubBody({ problem }: { problem: ProblemSummary }) {
       <section className="card flex flex-col items-start px-6 py-8">
         <p className="eyebrow">Coming soon</p>
         <h2 className="mt-2 text-[22px] font-medium tracking-tight">Guided hints are on the way</h2>
-        <p className="mt-2 max-w-xl text-[15px] leading-relaxed text-stone-600">
+        <p className="mt-2 max-w-xl text-[15px] leading-relaxed text-secondary">
           Step-by-step hints, dry runs and an approach comparison for <strong className="font-semibold">{problem.title}</strong> haven't
           been written yet. You can still solve it on LeetCode and mark it solved here.
         </p>
@@ -486,7 +486,7 @@ function StubBody({ problem }: { problem: ProblemSummary }) {
           href={problem.leetcodeUrl}
           target="_blank"
           rel="noreferrer"
-          className="mt-5 inline-flex h-9 items-center gap-2 rounded-lg bg-ink px-4 text-sm font-medium text-white hover:bg-stone-800"
+          className="mt-5 inline-flex h-9 items-center gap-2 rounded-lg bg-primary px-4 text-sm font-medium text-primary-fg hover:bg-primary-hover"
         >
           Start Solving <ArrowRight size={15} aria-hidden />
         </a>
@@ -500,7 +500,7 @@ function StubBody({ problem }: { problem: ProblemSummary }) {
 /* ------------------------------------------------------------------ */
 
 function LoadingBody() {
-  const bar = 'animate-pulse rounded bg-stone-200/70';
+  const bar = 'animate-pulse rounded bg-track-strong/70';
   return (
     <div
       className="mx-auto grid w-full max-w-[1320px] grid-cols-[minmax(0,1fr)] gap-5 px-4 py-5 sm:px-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.85fr)] lg:gap-6 lg:py-6"
@@ -535,11 +535,11 @@ function LoadError({ message }: { message: string }) {
     <div className="mx-auto max-w-xl px-4 py-16 text-center" role="alert">
       <p className="eyebrow">Something went wrong</p>
       <h2 className="mt-2 text-xl font-medium">This problem could not be loaded</h2>
-      <pre className="mt-4 whitespace-pre-wrap rounded-lg border border-line bg-white p-3 text-left font-mono text-xs text-stone-600">{message}</pre>
+      <pre className="mt-4 whitespace-pre-wrap rounded-lg border border-line bg-card p-3 text-left font-mono text-xs text-secondary">{message}</pre>
       <button
         type="button"
         onClick={() => window.location.reload()}
-        className="mt-4 inline-flex h-9 items-center rounded-lg bg-ink px-4 text-sm font-medium text-white hover:bg-stone-800"
+        className="mt-4 inline-flex h-9 items-center rounded-lg bg-primary px-4 text-sm font-medium text-primary-fg hover:bg-primary-hover"
       >
         Try again
       </button>

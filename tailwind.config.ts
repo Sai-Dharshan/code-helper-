@@ -1,17 +1,64 @@
 import type { Config } from 'tailwindcss';
 import defaultTheme from 'tailwindcss/defaultTheme';
 
+/** A colour from an RGB-channel CSS variable, with Tailwind's alpha support. */
+const v = (name: string) => `rgb(var(${name}) / <alpha-value>)`;
+
 export default {
   content: ['./index.html', './src/**/*.{ts,tsx}'],
   darkMode: 'class',
   theme: {
     extend: {
+      // Semantic colours, all from CSS variables in src/index.css (:root and .dark)
       colors: {
-        page: '#FAFAF9',
-        line: '#E7E5E4',
-        ink: '#111111',
-        pick: { from: '#1C1917', to: '#292524', gold: '#F59E0B' },
+        page: v('--bg-page'),
+        line: v('--border'),
+        overlay: v('--overlay'),
+        pick: { gold: '#F59E0B' },
       },
+      backgroundColor: {
+        card: v('--bg-card'),
+        subtle: v('--bg-subtle'),
+        muted: v('--bg-muted'),
+        track: v('--bg-track'),
+        'track-strong': v('--bg-track-strong'),
+        'track-hover': v('--bg-track-hover'),
+        'track-active': v('--bg-track-active'),
+        primary: v('--primary'),
+        'primary-hover': v('--primary-hover'),
+        'primary-fg': v('--primary-fg'),
+        inverse: v('--inverse'),
+        'code-inline': 'var(--code-inline)',
+      },
+      textColor: {
+        primary: v('--text-primary'),
+        strong: v('--text-strong'),
+        body: v('--text-body'),
+        secondary: v('--text-secondary'),
+        muted: v('--text-muted'),
+        faint: v('--text-faint'),
+        ghost: v('--text-ghost'),
+        'primary-fg': v('--primary-fg'),
+        inverse: v('--inverse-fg'),
+        'inverse-muted': v('--inverse-muted'),
+        'inverse-faint': v('--inverse-faint'),
+      },
+      borderColor: {
+        'line-strong': v('--border-strong'),
+        'line-stronger': v('--border-stronger'),
+        'line-subtle': v('--border-subtle'),
+        /** Form fields: the same as `line` in light; 3:1 against the card in dark. */
+        input: v('--border-input'),
+        primary: v('--primary'),
+      },
+      ringColor: {
+        focus: v('--focus-ring'),
+        primary: v('--primary'),
+        'line-strong': v('--border-strong'),
+      },
+      fill: { primary: v('--text-primary') },
+      ringOffsetColor: { card: v('--bg-card') },
+      textDecorationColor: { 'line-strong': v('--border-strong') },
       fontFamily: {
         sans: ['"Inter Variable"', 'Inter', ...defaultTheme.fontFamily.sans],
         mono: ['"JetBrains Mono Variable"', '"JetBrains Mono"', ...defaultTheme.fontFamily.mono],

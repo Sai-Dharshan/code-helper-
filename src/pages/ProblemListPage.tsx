@@ -77,12 +77,12 @@ export default function ProblemListPage({ lockedTopic }: { lockedTopic?: TopicSt
             <span className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: lockedTopic.topic.color }} aria-hidden />
             {lockedTopic.topic.label}
           </h1>
-          <p className="mt-1 text-sm text-stone-500">{lockedTopic.topic.description}</p>
+          <p className="mt-1 text-sm text-muted">{lockedTopic.topic.description}</p>
         </div>
       ) : (
         <div className="mb-5">
           <h1 className="text-2xl font-semibold tracking-tight">Problems</h1>
-          <p className="mt-1 text-sm text-stone-500">
+          <p className="mt-1 text-sm text-muted">
             {PROBLEMS.length} problems · {solvedCount} solved
           </p>
         </div>
@@ -93,21 +93,21 @@ export default function ProblemListPage({ lockedTopic }: { lockedTopic?: TopicSt
         <div className="flex flex-wrap items-center gap-2">
           <label className="relative min-w-[200px] flex-1">
             <span className="sr-only">Search by title, LeetCode number or topic</span>
-            <Search size={15} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-stone-500" aria-hidden />
+            <Search size={15} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted" aria-hidden />
             <input
               ref={searchRef}
               type="search"
               value={filters.q}
               onChange={(e) => setFilters({ q: e.target.value })}
               placeholder="Search title, LeetCode # or topic"
-              className="h-9 w-full rounded-lg border border-line bg-white pl-9 pr-9 text-sm placeholder:text-stone-500 focus:border-stone-400"
+              className="h-9 w-full rounded-lg border border-input bg-card pl-9 pr-9 text-sm placeholder:text-muted focus:border-line-stronger"
             />
             <span className="kbd pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2" aria-hidden>
               /
             </span>
           </label>
 
-          <div className="inline-flex rounded-lg border border-line bg-white p-0.5" role="group" aria-label="Difficulty">
+          <div className="inline-flex rounded-lg border border-line bg-card p-0.5" role="group" aria-label="Difficulty">
             {DIFFICULTIES.map((d) => {
               const on = filters.difficulties.includes(d);
               return (
@@ -117,7 +117,7 @@ export default function ProblemListPage({ lockedTopic }: { lockedTopic?: TopicSt
                   aria-pressed={on}
                   onClick={() => setFilters({ difficulties: toggleIn(filters.difficulties, d) })}
                   className={`inline-flex h-8 items-center gap-1.5 rounded-md px-2.5 text-xs font-medium transition-colors ${
-                    on ? 'bg-ink text-white' : 'text-stone-600 hover:text-ink'
+                    on ? 'bg-primary text-primary-fg' : 'text-secondary hover:text-primary'
                   }`}
                 >
                   <span className={`h-1.5 w-1.5 rounded-full ${DIFFICULTY_DOT[d]}`} aria-hidden />
@@ -132,7 +132,7 @@ export default function ProblemListPage({ lockedTopic }: { lockedTopic?: TopicSt
             <select
               value={filters.status}
               onChange={(e) => setFilters({ status: e.target.value as ListFilters['status'] })}
-              className="h-9 rounded-lg border border-line bg-white px-2.5 text-sm text-stone-700"
+              className="h-9 rounded-lg border border-input bg-card px-2.5 text-sm text-body"
             >
               {STATUSES.map((s) => (
                 <option key={s} value={s}>
@@ -147,7 +147,7 @@ export default function ProblemListPage({ lockedTopic }: { lockedTopic?: TopicSt
             <select
               value={filters.sort}
               onChange={(e) => setFilters({ sort: e.target.value as ListFilters['sort'] })}
-              className="h-9 rounded-lg border border-line bg-white px-2.5 text-sm text-stone-700"
+              className="h-9 rounded-lg border border-input bg-card px-2.5 text-sm text-body"
             >
               {SORTS.map((s) => (
                 <option key={s} value={s}>
@@ -163,7 +163,7 @@ export default function ProblemListPage({ lockedTopic }: { lockedTopic?: TopicSt
               aria-pressed={filters.group}
               onClick={() => setFilters({ group: !filters.group })}
               className={`inline-flex h-9 items-center gap-1.5 rounded-lg border px-3 text-sm transition-colors ${
-                filters.group ? 'border-ink bg-ink text-white' : 'border-line bg-white text-stone-700 hover:text-ink'
+                filters.group ? 'border-primary bg-primary text-primary-fg' : 'border-line bg-card text-body hover:text-primary'
               }`}
             >
               <Layers size={15} aria-hidden /> Group by topic
@@ -174,7 +174,7 @@ export default function ProblemListPage({ lockedTopic }: { lockedTopic?: TopicSt
             type="button"
             onClick={randomUnsolved}
             disabled={!results.some((p) => !progress.solved[p.slug])}
-            className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-line bg-white px-3 text-sm text-stone-700 transition-colors hover:text-ink disabled:opacity-40"
+            className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-line bg-card px-3 text-sm text-body transition-colors hover:text-primary disabled:opacity-40"
             title="Open a random unsolved problem from the current results"
           >
             <Shuffle size={15} aria-hidden /> Random
@@ -183,7 +183,7 @@ export default function ProblemListPage({ lockedTopic }: { lockedTopic?: TopicSt
 
         {!lockedTopic && (
           <div className="flex flex-wrap items-center gap-1.5 border-t border-line pt-3">
-            <div className="mr-1 inline-flex rounded-md border border-line bg-stone-50 p-0.5 text-[11px]" role="group" aria-label="Topic match">
+            <div className="mr-1 inline-flex rounded-md border border-line bg-subtle p-0.5 text-[11px]" role="group" aria-label="Topic match">
               {(['any', 'all'] as const).map((m) => (
                 <button
                   key={m}
@@ -191,7 +191,7 @@ export default function ProblemListPage({ lockedTopic }: { lockedTopic?: TopicSt
                   aria-pressed={filters.topicMatch === m}
                   onClick={() => setFilters({ topicMatch: m })}
                   className={`rounded px-2 py-0.5 font-medium ${
-                    filters.topicMatch === m ? 'bg-white text-ink shadow-sm ring-1 ring-line' : 'text-stone-500'
+                    filters.topicMatch === m ? 'bg-card text-primary shadow-sm ring-1 ring-line' : 'text-muted'
                   }`}
                   title={m === 'any' ? 'Match any selected topic' : 'Match all selected topics'}
                 >
@@ -208,12 +208,12 @@ export default function ProblemListPage({ lockedTopic }: { lockedTopic?: TopicSt
                   aria-pressed={on}
                   onClick={() => setFilters({ topics: toggleIn(filters.topics, topic.id) })}
                   className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs transition-colors ${
-                    on ? 'border-ink bg-ink text-white' : 'border-line bg-white text-stone-600 hover:border-stone-300 hover:text-ink'
+                    on ? 'border-primary bg-primary text-primary-fg' : 'border-line bg-card text-secondary hover:border-line-strong hover:text-primary'
                   }`}
                 >
                   <span className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: topic.color }} aria-hidden />
                   {topic.label}
-                  <span className={on ? 'text-white/60' : 'text-stone-500'}>({count})</span>
+                  <span className={on ? 'text-primary-fg/60' : 'text-muted'}>({count})</span>
                 </button>
               );
             })}
@@ -221,7 +221,7 @@ export default function ProblemListPage({ lockedTopic }: { lockedTopic?: TopicSt
               <button
                 type="button"
                 onClick={() => setSp(filtersToParams({ ...filters, q: '', topics: [], difficulties: [], status: 'all', topicMatch: 'any' }), { replace: true })}
-                className="ml-auto inline-flex items-center gap-1 rounded text-xs text-stone-500 hover:text-ink"
+                className="ml-auto inline-flex items-center gap-1 rounded text-xs text-muted hover:text-primary"
               >
                 <X size={13} aria-hidden /> Clear filters
               </button>
@@ -230,18 +230,18 @@ export default function ProblemListPage({ lockedTopic }: { lockedTopic?: TopicSt
         )}
       </section>
 
-      <p className="mb-2 mt-5 text-xs text-stone-500" aria-live="polite">
+      <p className="mb-2 mt-5 text-xs text-muted" aria-live="polite">
         Showing {results.length} of {lockedTopic ? lockedTopic.count : PROBLEMS.length}
       </p>
 
       {results.length === 0 ? (
         <div className="card flex flex-col items-center px-6 py-14 text-center">
           <p className="text-[15px] font-medium">No problems match these filters</p>
-          <p className="mt-1 text-sm text-stone-500">Try removing a topic or clearing the search.</p>
+          <p className="mt-1 text-sm text-muted">Try removing a topic or clearing the search.</p>
           <button
             type="button"
             onClick={() => setSp(new URLSearchParams(), { replace: true })}
-            className="mt-4 inline-flex h-9 items-center rounded-lg border border-line bg-white px-3 text-sm hover:border-stone-300"
+            className="mt-4 inline-flex h-9 items-center rounded-lg border border-line bg-card px-3 text-sm hover:border-line-strong"
           >
             Clear all filters
           </button>
@@ -253,7 +253,7 @@ export default function ProblemListPage({ lockedTopic }: { lockedTopic?: TopicSt
               <h2 id={`group-${g.topic.id}`} className="mb-2 flex items-center gap-2 text-sm font-medium">
                 <span className="h-2 w-2 rounded-full" style={{ backgroundColor: g.topic.color }} aria-hidden />
                 {g.topic.label}
-                <span className="font-normal text-stone-500">{g.problems.length}</span>
+                <span className="font-normal text-muted">{g.problems.length}</span>
               </h2>
               <ProblemRows problems={g.problems} />
             </section>
@@ -275,13 +275,13 @@ function ProblemRows({ problems }: { problems: ProblemSummary[] }) {
         const bookmarked = !!progress.bookmarks[p.slug];
         const extra = p.topics.length - 3;
         return (
-          <li key={p.slug} className="group flex items-center gap-3 px-3 py-3 transition-colors hover:bg-stone-50/80 sm:px-4">
-            <span className="w-7 shrink-0 text-right font-mono text-xs text-stone-500">{p.order}</span>
+          <li key={p.slug} className="group flex items-center gap-3 px-3 py-3 transition-colors hover:bg-subtle/80 sm:px-4">
+            <span className="w-7 shrink-0 text-right font-mono text-xs text-muted">{p.order}</span>
             <div className="min-w-0 flex-1">
-              <Link to={`/problems/${p.slug}`} className="rounded text-[14px] font-medium text-ink hover:underline">
+              <Link to={`/problems/${p.slug}`} className="rounded text-[14px] font-medium text-primary hover:underline">
                 {p.title}
               </Link>
-              {p.leetcodeNumber && <span className="ml-2 font-mono text-[11px] text-stone-500">LC {p.leetcodeNumber}</span>}
+              {p.leetcodeNumber && <span className="ml-2 font-mono text-[11px] text-muted">LC {p.leetcodeNumber}</span>}
               <div className="mt-1 flex flex-wrap gap-1 lg:hidden">
                 {p.topics.slice(0, 3).map((t) => (
                   <TopicChip key={t} id={t} />
@@ -293,7 +293,7 @@ function ProblemRows({ problems }: { problems: ProblemSummary[] }) {
                 <TopicChip key={t} id={t} />
               ))}
               {extra > 0 && (
-                <span className="text-[11px] text-stone-500" title={p.topics.slice(3).join(', ')}>
+                <span className="text-[11px] text-muted" title={p.topics.slice(3).join(', ')}>
                   +{extra}
                 </span>
               )}
@@ -307,18 +307,18 @@ function ProblemRows({ problems }: { problems: ProblemSummary[] }) {
               onClick={() => toggleSolved(p.slug)}
               aria-pressed={solved}
               aria-label={`${solved ? 'Unmark' : 'Mark'} ${p.title} as solved`}
-              className="rounded-full p-0.5 text-stone-300 transition-colors hover:text-emerald-600"
+              className="rounded-full p-0.5 text-ghost transition-colors hover:text-emerald-600 dark:hover:text-emerald-300"
             >
-              {solved ? <CircleCheck size={18} className="fill-emerald-500 text-white" /> : <Circle size={18} />}
+              {solved ? <CircleCheck size={18} className="fill-emerald-500 text-white dark:fill-emerald-400 dark:text-primary-fg" /> : <Circle size={18} />}
             </button>
             <button
               type="button"
               onClick={() => toggleBookmark(p.slug)}
               aria-pressed={bookmarked}
               aria-label={`${bookmarked ? 'Remove bookmark from' : 'Bookmark'} ${p.title}`}
-              className="rounded p-0.5 text-stone-300 transition-colors hover:text-ink"
+              className="rounded p-0.5 text-ghost transition-colors hover:text-primary"
             >
-              <Bookmark size={16} className={bookmarked ? 'fill-ink text-ink' : ''} />
+              <Bookmark size={16} className={bookmarked ? 'fill-primary text-primary' : ''} />
             </button>
           </li>
         );

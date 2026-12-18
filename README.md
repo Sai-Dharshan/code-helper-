@@ -9,6 +9,8 @@ A study site for LeetCode-style problems, plus a dashboard for your coding-platf
   CodeChef and Codeforces accounts (public usernames only, no sign-in), and a performance
   radar built from both.
 - No accounts and no database: progress and settings stay in the visitor's browser.
+- **Light, dark and system themes**: the sun/moon button in the top bar, Settings → Appearance,
+  or `Shift + D`. Every colour is a token in `src/index.css` (`:root` for light, `.dark` for dark).
 
 Rename the site in `src/config.ts` (`SITE_NAME`).
 

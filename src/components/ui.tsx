@@ -20,7 +20,7 @@ export function DifficultyPill({ difficulty, className = '' }: { difficulty: Dif
 export function TopicChip({ id, className = '' }: { id: string; className?: string }) {
   const t = getTopic(id);
   return (
-    <span className={`inline-flex items-center gap-1.5 rounded-full border border-line bg-white px-2 py-0.5 text-[11px] text-stone-600 ${className}`}>
+    <span className={`inline-flex items-center gap-1.5 rounded-full border border-line bg-card px-2 py-0.5 text-[11px] text-secondary ${className}`}>
       <span className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: t.color }} aria-hidden />
       {t.label}
     </span>
@@ -56,14 +56,14 @@ export function ProgressRing({ value, total, size = 16 }: { value: number; total
   return (
     <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} role="img" aria-label={label} className="shrink-0">
       <title>{label}</title>
-      <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="#E7E5E4" strokeWidth="2.5" />
+      <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="rgb(var(--bg-track-strong))" strokeWidth="2.5" />
       {frac > 0 && (
         <circle
           cx={size / 2}
           cy={size / 2}
           r={r}
           fill="none"
-          stroke={frac >= 1 ? '#10B981' : '#111111'}
+          stroke={frac >= 1 ? 'rgb(var(--success))' : 'rgb(var(--text-primary))'}
           strokeWidth="2.5"
           strokeDasharray={`${c * frac} ${c}`}
           strokeLinecap="round"

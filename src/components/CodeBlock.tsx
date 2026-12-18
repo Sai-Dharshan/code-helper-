@@ -15,7 +15,8 @@ function getHighlighter(): Promise<HighlighterCore> {
       import('shiki/engine/javascript'),
     ]);
     return createHighlighterCore({
-      themes: [import('@shikijs/themes/github-light')],
+      // both themes in one pass: light colours inline, dark ones as --shiki-dark (see index.css)
+      themes: [import('@shikijs/themes/github-light'), import('@shikijs/themes/github-dark')],
       langs: [
         import('@shikijs/langs/python'),
         import('@shikijs/langs/cpp'),
@@ -36,7 +37,7 @@ export function CodeBlock({ code, lang }: { code: string; lang: CodeLang }) {
     let live = true;
     getHighlighter()
       .then((h) => {
-        if (live) setHtml({ key, html: h.codeToHtml(code, { lang, theme: 'github-light' }) });
+        if (live) setHtml({ key, html: h.codeToHtml(code, { lang, themes: { light: 'github-light', dark: 'github-dark' }, defaultColor: 'light' }) });
       })
       .catch(() => {
         /* keep the plain fallback */
@@ -48,12 +49,12 @@ export function CodeBlock({ code, lang }: { code: string; lang: CodeLang }) {
 
   const ready = html?.key === key;
   return (
-    <div className="scrollbar-thin relative overflow-x-auto rounded-xl border border-line bg-white px-4 py-4 font-mono text-[13px] leading-6">
+    <div className="scrollbar-thin relative overflow-x-auto rounded-xl border border-line bg-card px-4 py-4 font-mono text-[13px] leading-6" tabIndex={0} role="region" aria-label={`${lang} code`}>
       {ready ? (
         // Shiki escapes the source; the input is our own reviewed content.
         <div className="shiki-host" dangerouslySetInnerHTML={{ __html: html.html }} />
       ) : (
-        <pre className="text-stone-800">
+        <pre className="text-strong">
           <code>{code}</code>
         </pre>
       )}

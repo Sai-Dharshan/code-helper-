@@ -7,11 +7,11 @@ import remarkGfm from 'remark-gfm';
 
 const blockComponents: Components = {
   p: ({ children }) => <p className="[&:not(:first-child)]:mt-3">{children}</p>,
-  ul: ({ children }) => <ul className="mt-2 list-disc space-y-1 pl-5 marker:text-stone-500">{children}</ul>,
-  ol: ({ children }) => <ol className="mt-2 list-decimal space-y-1 pl-5 marker:text-stone-500">{children}</ol>,
+  ul: ({ children }) => <ul className="mt-2 list-disc space-y-1 pl-5 marker:text-muted">{children}</ul>,
+  ol: ({ children }) => <ol className="mt-2 list-decimal space-y-1 pl-5 marker:text-muted">{children}</ol>,
   strong: ({ children }) => <strong className="font-semibold text-current">{children}</strong>,
   a: ({ children, href }) => (
-    <a href={href} target="_blank" rel="noreferrer" className="underline decoration-stone-300 underline-offset-2 hover:decoration-current">
+    <a href={href} target="_blank" rel="noreferrer" className="underline decoration-line-strong underline-offset-2 hover:decoration-current">
       {children}
     </a>
   ),
@@ -19,10 +19,10 @@ const blockComponents: Components = {
     className ? (
       <code className={`${className} font-mono`}>{children}</code>
     ) : (
-      <code className="rounded-[5px] bg-black/[0.06] px-[0.35em] py-[0.1em] font-mono text-[0.88em]">{children}</code>
+      <code className="rounded-[5px] bg-code-inline px-[0.35em] py-[0.1em] font-mono text-[0.88em]">{children}</code>
     ),
   pre: ({ children }) => (
-    <pre className="mt-3 overflow-x-auto rounded-lg border border-line bg-stone-50 p-3 text-[13px]">{children}</pre>
+    <pre className="mt-3 overflow-x-auto rounded-lg border border-line bg-subtle p-3 text-[13px]">{children}</pre>
   ),
 };
 

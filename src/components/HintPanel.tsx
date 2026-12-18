@@ -45,8 +45,8 @@ export function ApproachCards({
             aria-pressed={active}
             onClick={() => onSelect(i)}
             title={`${a.name} (press ${i + 1})`}
-            className={`flex w-[216px] shrink-0 flex-col rounded-xl border bg-white px-3 pb-2.5 pt-2.5 text-left transition-colors ${
-              active ? 'border-ink ring-1 ring-ink' : 'border-line hover:border-stone-300'
+            className={`flex w-[216px] shrink-0 flex-col rounded-xl border bg-card px-3 pb-2.5 pt-2.5 text-left transition-colors ${
+              active ? 'border-primary ring-1 ring-primary' : 'border-line hover:border-line-strong'
             }`}
           >
             <span className="flex h-5 items-center justify-between gap-2">
@@ -55,8 +55,8 @@ export function ApproachCards({
                 {a.badges?.map((b) => <Badge key={b}>{b}</Badge>)}
               </span>
             </span>
-            <span className="mt-1 text-[13px] font-medium leading-snug text-ink">{a.name}</span>
-            <span className="mt-1 font-mono text-[11px] text-stone-500">
+            <span className="mt-1 text-[13px] font-medium leading-snug text-primary">{a.name}</span>
+            <span className="mt-1 font-mono text-[11px] text-muted">
               <span className="sr-only">Time </span>
               {formatComplexity(a.time.value)}
               <span aria-hidden> · </span>
@@ -100,7 +100,7 @@ export function HintPanel({
         <p className="eyebrow">
           {approach.name} · Hint {hintIndex + 1} of {total}
         </p>
-        <h2 id="hint-title" className="mt-1.5 text-[22px] font-medium tracking-tight text-ink">
+        <h2 id="hint-title" className="mt-1.5 text-[22px] font-medium tracking-tight text-primary">
           {hint.title}
         </h2>
       </header>
@@ -116,7 +116,7 @@ export function HintPanel({
           type="button"
           onClick={() => onGo(hintIndex - 1)}
           disabled={hintIndex === 0}
-          className="inline-flex items-center gap-1 rounded-md text-sm text-stone-500 transition-colors hover:text-ink disabled:cursor-not-allowed disabled:text-stone-300"
+          className="inline-flex items-center gap-1 rounded-md text-sm text-muted transition-colors hover:text-primary disabled:cursor-not-allowed disabled:text-ghost"
         >
           <ChevronLeft size={16} aria-hidden /> Previous hint
         </button>
@@ -135,7 +135,7 @@ export function HintPanel({
                 aria-label={`Hint ${i + 1}: ${h.title}${locked ? ' (locked)' : ''}`}
                 title={locked ? 'Reveal the earlier hints first' : h.title}
                 className={`h-1.5 rounded-full transition-all ${
-                  current ? 'w-6 bg-ink' : locked ? 'w-1.5 cursor-not-allowed bg-stone-200' : 'w-1.5 bg-stone-300 hover:bg-stone-500'
+                  current ? 'w-6 bg-primary' : locked ? 'w-1.5 cursor-not-allowed bg-track-strong' : 'w-1.5 bg-track-hover hover:bg-track-active'
                 }`}
               />
             );
@@ -146,7 +146,7 @@ export function HintPanel({
           <button
             type="button"
             onClick={onCompare}
-            className="inline-flex items-center gap-1.5 rounded-md text-sm font-medium text-ink hover:underline"
+            className="inline-flex items-center gap-1.5 rounded-md text-sm font-medium text-primary hover:underline"
           >
             Compare approaches <ArrowRight size={15} aria-hidden />
           </button>
@@ -154,7 +154,7 @@ export function HintPanel({
           <button
             type="button"
             onClick={() => onGo(hintIndex + 1)}
-            className="inline-flex items-center gap-1 rounded-md text-sm font-medium text-ink hover:underline"
+            className="inline-flex items-center gap-1 rounded-md text-sm font-medium text-primary hover:underline"
           >
             Next hint <ChevronRight size={16} aria-hidden />
           </button>
@@ -171,24 +171,24 @@ export function HintPanel({
 function IntuitionBody({ hint, approach }: { hint: IntuitionHint; approach: Approach }) {
   return (
     <div>
-      <Md className="text-[15px] leading-relaxed text-stone-700">{hint.idea}</Md>
+      <Md className="text-[15px] leading-relaxed text-body">{hint.idea}</Md>
 
       <div className="mt-5 grid gap-4 sm:grid-cols-2">
-        <div className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-4">
-          <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-rose-700">
+        <div className="rounded-xl border border-rose-200 dark:border-rose-500/25 bg-rose-50 dark:bg-rose-500/10 px-4 py-4">
+          <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-rose-700 dark:text-rose-300">
             <Clock size={14} aria-hidden /> Time
           </p>
-          <p className="mt-1.5 font-mono text-2xl font-medium text-rose-700">{formatComplexity(approach.time.value)}</p>
-          <Md inline className="mt-1 block text-xs leading-relaxed text-rose-700">
+          <p className="mt-1.5 font-mono text-2xl font-medium text-rose-700 dark:text-rose-300">{formatComplexity(approach.time.value)}</p>
+          <Md inline className="mt-1 block text-xs leading-relaxed text-rose-700 dark:text-rose-300">
             {approach.time.note}
           </Md>
         </div>
-        <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-4">
-          <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-emerald-700">
+        <div className="rounded-xl border border-emerald-200 dark:border-emerald-500/25 bg-emerald-50 dark:bg-emerald-500/10 px-4 py-4">
+          <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-emerald-700 dark:text-emerald-300">
             <Box size={14} aria-hidden /> Space
           </p>
-          <p className="mt-1.5 font-mono text-2xl font-medium text-emerald-800">{formatComplexity(approach.space.value)}</p>
-          <Md inline className="mt-1 block text-xs leading-relaxed text-emerald-700">
+          <p className="mt-1.5 font-mono text-2xl font-medium text-emerald-800 dark:text-emerald-300">{formatComplexity(approach.space.value)}</p>
+          <Md inline className="mt-1 block text-xs leading-relaxed text-emerald-700 dark:text-emerald-300">
             {approach.space.note}
           </Md>
         </div>
@@ -199,12 +199,12 @@ function IntuitionBody({ hint, approach }: { hint: IntuitionHint; approach: Appr
         {hint.steps.map((step, i) => (
           <li key={i} className="flex items-start gap-3">
             <span
-              className="mt-px flex h-[22px] w-[22px] shrink-0 items-center justify-center rounded-full bg-ink text-[11px] font-semibold text-white"
+              className="mt-px flex h-[22px] w-[22px] shrink-0 items-center justify-center rounded-full bg-primary text-[11px] font-semibold text-primary-fg"
               aria-hidden
             >
               {i + 1}
             </span>
-            <Md inline className="text-[15px] leading-relaxed text-stone-800">
+            <Md inline className="text-[15px] leading-relaxed text-strong">
               {step}
             </Md>
           </li>
@@ -212,17 +212,17 @@ function IntuitionBody({ hint, approach }: { hint: IntuitionHint; approach: Appr
       </ol>
 
       <div className="mt-7 grid gap-4 sm:grid-cols-2">
-        <div className="rounded-xl border border-violet-200 bg-violet-50 p-4">
-          <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-violet-700">
+        <div className="rounded-xl border border-violet-200 dark:border-violet-500/25 bg-violet-50 dark:bg-violet-500/10 p-4">
+          <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-violet-700 dark:text-violet-300">
             <Sparkles size={14} aria-hidden /> Pro tip
           </p>
-          <Md className="mt-2 text-sm leading-relaxed text-violet-700">{hint.proTip}</Md>
+          <Md className="mt-2 text-sm leading-relaxed text-violet-700 dark:text-violet-300">{hint.proTip}</Md>
         </div>
-        <div className="rounded-xl border border-amber-200 bg-amber-50 p-4">
-          <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-amber-800">
+        <div className="rounded-xl border border-amber-200 dark:border-amber-500/25 bg-amber-50 dark:bg-amber-500/10 p-4">
+          <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-amber-800 dark:text-amber-300">
             <CircleAlert size={14} aria-hidden /> Common pitfall
           </p>
-          <Md className="mt-2 text-sm leading-relaxed text-amber-800">{hint.pitfall}</Md>
+          <Md className="mt-2 text-sm leading-relaxed text-amber-800 dark:text-amber-300">{hint.pitfall}</Md>
         </div>
       </div>
     </div>
@@ -236,12 +236,12 @@ function IntuitionBody({ hint, approach }: { hint: IntuitionHint; approach: Appr
 function WalkthroughBody({ hint, color }: { hint: WalkthroughHint; color: string }) {
   return (
     <div>
-      <Md className="text-[15px] leading-relaxed text-stone-700">{hint.exampleLabel}</Md>
+      <Md className="text-[15px] leading-relaxed text-body">{hint.exampleLabel}</Md>
 
-      <div className="scrollbar-thin relative mt-4 overflow-x-auto rounded-xl border border-line">
+      <div className="scrollbar-thin relative mt-4 overflow-x-auto rounded-xl border border-line" tabIndex={0} role="region" aria-label="Dry-run table">
         <table className="w-full border-collapse text-left text-sm">
           <caption className="sr-only">Step-by-step trace. Highlighted cells changed on that step.</caption>
-          <thead className="bg-stone-50 text-[11px] uppercase tracking-wide text-stone-500">
+          <thead className="bg-subtle text-[11px] uppercase tracking-wide text-muted">
             <tr>
               <th scope="col" className="w-10 px-3 py-2.5 font-medium">#</th>
               {hint.columns.map((c) => (
@@ -255,14 +255,14 @@ function WalkthroughBody({ hint, color }: { hint: WalkthroughHint; color: string
           <tbody>
             {hint.rows.map((row, r) => (
               <tr key={r} className="border-t border-line align-top">
-                <td className="px-3 py-2.5 font-mono text-xs text-stone-500">{r + 1}</td>
+                <td className="px-3 py-2.5 font-mono text-xs text-muted">{r + 1}</td>
                 {row.cells.map((cell, c) => {
                   const hot = row.highlight?.includes(c);
                   return (
                     <td key={c} className="whitespace-nowrap px-2 py-2 text-center">
                       <span
                         className={`inline-flex min-w-[1.75rem] justify-center rounded-md px-1.5 py-0.5 font-mono text-[13px] ${
-                          hot ? 'font-semibold text-ink' : 'text-stone-700'
+                          hot ? 'font-semibold text-primary' : 'text-body'
                         }`}
                         style={hot ? { backgroundColor: withAlpha(color, 0.14), boxShadow: `inset 0 0 0 1px ${withAlpha(color, 0.45)}` } : undefined}
                       >
@@ -272,7 +272,7 @@ function WalkthroughBody({ hint, color }: { hint: WalkthroughHint; color: string
                     </td>
                   );
                 })}
-                <td className="px-3 py-2.5 text-[13px] leading-relaxed text-stone-600">
+                <td className="px-3 py-2.5 text-[13px] leading-relaxed text-secondary">
                   <Md inline>{row.note}</Md>
                 </td>
               </tr>
@@ -280,7 +280,7 @@ function WalkthroughBody({ hint, color }: { hint: WalkthroughHint; color: string
           </tbody>
         </table>
       </div>
-      <p className="mt-2 flex items-center gap-2 text-xs text-stone-500">
+      <p className="mt-2 flex items-center gap-2 text-xs text-muted">
         <span
           className="inline-block h-3 w-3 rounded"
           style={{ backgroundColor: withAlpha(color, 0.14), boxShadow: `inset 0 0 0 1px ${withAlpha(color, 0.45)}` }}
@@ -290,7 +290,7 @@ function WalkthroughBody({ hint, color }: { hint: WalkthroughHint; color: string
       </p>
 
       <SectionLabel className="mt-7">Pseudocode</SectionLabel>
-      <pre className="scrollbar-thin mt-4 overflow-x-auto rounded-xl border border-line bg-stone-50 px-4 py-4 font-mono text-[13px] leading-6 text-stone-800">
+      <pre className="scrollbar-thin mt-4 overflow-x-auto rounded-xl border border-line bg-subtle px-4 py-4 font-mono text-[13px] leading-6 text-strong" tabIndex={0} role="region" aria-label="Pseudocode">
         {hint.pseudocode}
       </pre>
     </div>
@@ -320,7 +320,7 @@ function CodeBody({ hint, color }: { hint: CodeHint; color: string }) {
   return (
     <div>
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div role="tablist" aria-label="Language" className="inline-flex rounded-lg border border-line bg-stone-50 p-0.5">
+        <div role="tablist" aria-label="Language" className="inline-flex rounded-lg border border-line bg-subtle p-0.5">
           {CODE_LANGS.map((l) => (
             <button
               key={l}
@@ -329,7 +329,7 @@ function CodeBody({ hint, color }: { hint: CodeHint; color: string }) {
               aria-selected={l === lang}
               onClick={() => setLang(l)}
               className={`h-7 rounded-md px-3 text-xs font-medium transition-colors ${
-                l === lang ? 'bg-white text-ink shadow-sm ring-1 ring-line' : 'text-stone-500 hover:text-ink'
+                l === lang ? 'bg-card text-primary shadow-sm ring-1 ring-line' : 'text-muted hover:text-primary'
               }`}
             >
               {LANG_LABEL[l]}
@@ -339,9 +339,9 @@ function CodeBody({ hint, color }: { hint: CodeHint; color: string }) {
         <button
           type="button"
           onClick={copy}
-          className="inline-flex h-7 items-center gap-1.5 rounded-md border border-line bg-white px-2.5 text-xs text-stone-600 transition-colors hover:text-ink"
+          className="inline-flex h-7 items-center gap-1.5 rounded-md border border-line bg-card px-2.5 text-xs text-secondary transition-colors hover:text-primary"
         >
-          {copied ? <Check size={13} className="text-emerald-600" aria-hidden /> : <Copy size={13} aria-hidden />}
+          {copied ? <Check size={13} className="text-emerald-600 dark:text-emerald-300" aria-hidden /> : <Copy size={13} aria-hidden />}
           {copied ? 'Copied' : 'Copy'}
         </button>
       </div>
@@ -351,12 +351,12 @@ function CodeBody({ hint, color }: { hint: CodeHint; color: string }) {
       </div>
 
       <SectionLabel className="mt-7">Why this is correct</SectionLabel>
-      <Md className="mt-3 text-[15px] leading-relaxed text-stone-700">{hint.correctness}</Md>
+      <Md className="mt-3 text-[15px] leading-relaxed text-body">{hint.correctness}</Md>
 
       <SectionLabel className="mt-7">Edge cases</SectionLabel>
       <ul className="mt-3 space-y-2">
         {hint.edgeCases.map((e, i) => (
-          <li key={i} className="flex items-start gap-2.5 text-[14px] leading-relaxed text-stone-700">
+          <li key={i} className="flex items-start gap-2.5 text-[14px] leading-relaxed text-body">
             <span className="mt-[0.55em] h-1.5 w-1.5 shrink-0 rounded-full" style={{ backgroundColor: color }} aria-hidden />
             <Md inline className="min-w-0">{e}</Md>
           </li>

@@ -66,12 +66,12 @@ export function statsFor(profile: PlatformProfile): [Stat, Stat, Stat] {
 
 /** Text colours per Codeforces rank, darkened from the official ones for contrast. */
 const CF_RANK_COLOR: [RegExp, string][] = [
-  [/grandmaster/, 'text-red-700'],
-  [/master/, 'text-orange-700'],
-  [/candidate/, 'text-purple-700'],
-  [/expert/, 'text-blue-700'],
-  [/specialist/, 'text-cyan-700'],
-  [/pupil/, 'text-green-700'],
+  [/grandmaster/, 'text-red-700 dark:text-red-300'],
+  [/master/, 'text-orange-700 dark:text-orange-300'],
+  [/candidate/, 'text-purple-700 dark:text-purple-300'],
+  [/expert/, 'text-blue-700 dark:text-blue-300'],
+  [/specialist/, 'text-cyan-700 dark:text-cyan-300'],
+  [/pupil/, 'text-green-700 dark:text-green-300'],
 ];
 
 /** The line under the username: CodeChef stars + rating, Codeforces rank, LeetCode top %. */
@@ -81,7 +81,7 @@ export function subtitle(profile: PlatformProfile): ReactNode {
       const { stars, rating } = profile.stats;
       if (stars === null && rating === null) return null;
       return (
-        <span className="font-medium text-purple-700">
+        <span className="font-medium text-purple-700 dark:text-purple-300">
           {stars !== null && `${stars}★`}
           {stars !== null && rating !== null && ' · '}
           {rating !== null && rating}
@@ -90,13 +90,13 @@ export function subtitle(profile: PlatformProfile): ReactNode {
     }
     case 'codeforces': {
       const rank = profile.stats.rank;
-      if (!rank) return <span className="text-stone-500">Unrated</span>;
-      const color = CF_RANK_COLOR.find(([re]) => re.test(rank))?.[1] ?? 'text-stone-600';
+      if (!rank) return <span className="text-muted">Unrated</span>;
+      const color = CF_RANK_COLOR.find(([re]) => re.test(rank))?.[1] ?? 'text-secondary';
       return <span className={`font-medium ${color}`}>{titleCase(rank)}</span>;
     }
     case 'leetcode': {
       const top = profile.stats.contestTopPercent;
-      return top !== null ? <span className="font-medium text-orange-700">Top {top}% in contests</span> : null;
+      return top !== null ? <span className="font-medium text-orange-700 dark:text-orange-300">Top {top}% in contests</span> : null;
     }
   }
 }
@@ -131,7 +131,7 @@ export function Tip({
       <span
         id={id}
         role="tooltip"
-        className={`pointer-events-none absolute bottom-full z-20 mb-2 rounded-md bg-ink px-2 py-1 text-left font-sans text-[11px] font-normal leading-snug text-white opacity-0 shadow-lg transition-opacity group-hover:opacity-100 group-focus:opacity-100 ${
+        className={`pointer-events-none absolute bottom-full z-20 mb-2 rounded-md bg-inverse px-2 py-1 text-left font-sans text-[11px] font-normal leading-snug text-inverse opacity-0 dark:ring-1 dark:ring-line-strong shadow-lg transition-opacity group-hover:opacity-100 group-focus:opacity-100 ${
           TIP_ALIGN[align]
         } ${wide ? 'w-60 whitespace-normal' : 'whitespace-nowrap'}`}
       >
@@ -148,23 +148,23 @@ export function StatsPanel({ stats, loading }: { stats?: [Stat, Stat, Stat]; loa
     { label: '', value: null },
   ];
   return (
-    <dl className="grid grid-cols-3 divide-x divide-stone-200 py-3.5" aria-busy={loading && !stats}>
+    <dl className="grid grid-cols-3 divide-x divide-line py-3.5" aria-busy={loading && !stats}>
       {cells.map((s, i) => (
         <div key={s.label || i} className="flex min-w-0 flex-col-reverse items-center gap-1 px-2 text-center">
-          <dt className="text-[11px] leading-tight text-stone-500">{s.label || <span className="block h-3 w-14 animate-pulse rounded bg-stone-200" />}</dt>
+          <dt className="text-[11px] leading-tight text-muted">{s.label || <span className="block h-3 w-14 animate-pulse rounded bg-track-strong" />}</dt>
           <dd className="font-mono text-lg font-semibold leading-none">
             {!stats ? (
-              <span className={`block h-[18px] w-12 rounded bg-stone-200 ${loading ? 'animate-pulse' : ''}`} aria-hidden />
+              <span className={`block h-[18px] w-12 rounded bg-track-strong ${loading ? 'animate-pulse' : ''}`} aria-hidden />
             ) : s.value === null ? (
               <>
-                <span aria-hidden className="text-stone-500">
+                <span aria-hidden className="text-muted">
                   —
                 </span>
                 <span className="sr-only">not available</span>
               </>
             ) : (
               <Tip text={s.tip}>
-                <span className={`tabular-nums ${s.tip ? 'underline decoration-stone-300 decoration-dotted underline-offset-4' : ''}`}>{s.plain ? s.value : fmt(s.value)}</span>
+                <span className={`tabular-nums ${s.tip ? 'underline decoration-line-strong decoration-dotted underline-offset-4' : ''}`}>{s.plain ? s.value : fmt(s.value)}</span>
               </Tip>
             )}
           </dd>

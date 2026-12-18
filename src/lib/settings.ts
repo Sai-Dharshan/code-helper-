@@ -5,7 +5,7 @@ import { createStore } from './store';
 
 /**
  * User settings in localStorage (`dsa-atlas:v1:settings`):
- *   { v: 1, displayName, accounts: { leetcode?: { username, connectedAt } , ... }, sidebarCollapsed }
+ *   { v: 1, displayName, accounts: { leetcode?: { username, connectedAt } , ... }, sidebarCollapsed, theme }
  */
 export interface AccountLink {
   username: string;
@@ -13,14 +13,19 @@ export interface AccountLink {
   verified?: boolean;
 }
 
+/** Light, dark, or follow the operating system. */
+export type ThemeSetting = 'light' | 'dark' | 'system';
+export const THEME_SETTINGS: readonly ThemeSetting[] = ['light', 'dark', 'system'];
+
 export interface Settings {
   v: 1;
   displayName: string;
   accounts: Partial<Record<PlatformId, AccountLink>>;
   sidebarCollapsed: boolean;
+  theme: ThemeSetting;
 }
 
-const EMPTY: Settings = { v: 1, displayName: '', accounts: {}, sidebarCollapsed: false };
+const EMPTY: Settings = { v: 1, displayName: '', accounts: {}, sidebarCollapsed: false, theme: 'system' };
 
 const isObject = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
 
@@ -40,6 +45,7 @@ export function parseSettings(raw: unknown): Settings | null {
     displayName: typeof raw.displayName === 'string' ? raw.displayName.slice(0, 40) : '',
     accounts,
     sidebarCollapsed: raw.sidebarCollapsed === true,
+    theme: THEME_SETTINGS.includes(raw.theme as ThemeSetting) ? (raw.theme as ThemeSetting) : 'system',
   };
 }
 
@@ -48,6 +54,10 @@ export const useSettings = settingsStore.use;
 
 export function setDisplayName(name: string) {
   settingsStore.update((s) => ({ ...s, displayName: name.slice(0, 40) }));
+}
+
+export function setThemeSetting(theme: ThemeSetting) {
+  settingsStore.update((s) => ({ ...s, theme }));
 }
 
 export function setSidebarCollapsed(collapsed: boolean) {

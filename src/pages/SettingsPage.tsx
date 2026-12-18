@@ -4,16 +4,20 @@ import { useSearchParams } from 'react-router-dom';
 import { ConnectModal } from '../components/ConnectModal';
 import { PlatformIcon } from '../components/platformDisplay';
 import { PageFrame } from '../components/shell/Shell';
+import { THEME_OPTIONS } from '../components/shell/ThemeToggle';
 import { useToast } from '../components/Toast';
 import { SITE_NAME } from '../config';
 import { PLATFORM_ORDER, PLATFORMS, type PlatformId } from '../lib/platforms/meta';
 import { exportProgress, importProgress, resetProgress } from '../lib/progress';
-import { disconnectAccount, setDisplayName, useSettings, type AccountLink } from '../lib/settings';
+import { disconnectAccount, setDisplayName, setThemeSetting, useSettings, type AccountLink, type ThemeSetting } from '../lib/settings';
 
 const btn =
-  'inline-flex h-9 items-center gap-1.5 rounded-lg border border-line bg-white px-3 text-sm text-stone-700 transition-colors hover:border-stone-300 hover:text-ink';
+  'inline-flex h-9 items-center gap-1.5 rounded-lg border border-line bg-card px-3 text-sm text-body transition-colors hover:border-line-strong hover:text-primary';
+/** Destructive actions: neutral at rest, red on hover (exactly how they looked before dark mode). */
+const dangerBtn =
+  'inline-flex h-9 items-center gap-1.5 rounded-lg border border-line bg-card px-3 text-sm text-body transition-colors hover:border-line-strong hover:text-rose-800 dark:hover:text-rose-300';
 const primary =
-  'inline-flex h-9 items-center gap-1.5 rounded-lg bg-ink px-3.5 text-sm font-medium text-white transition-colors hover:bg-stone-800 disabled:cursor-not-allowed disabled:opacity-40';
+  'inline-flex h-9 items-center gap-1.5 rounded-lg bg-primary px-3.5 text-sm font-medium text-primary-fg transition-colors hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-40';
 
 export default function SettingsPage() {
   const settings = useSettings();
@@ -29,10 +33,18 @@ export default function SettingsPage() {
     <PageFrame crumbs={[{ label: 'Settings' }]}>
       <div className="mx-auto max-w-3xl">
         <h1 className="text-2xl font-semibold tracking-tight">Settings</h1>
-        <p className="mt-1 text-sm text-stone-500">Everything here is stored only in this browser.</p>
+        <p className="mt-1 text-sm text-muted">Everything here is stored only in this browser.</p>
 
         <Section title="Profile" description="Your name is used for the greeting and the initials in the sidebar.">
           <NameField value={settings.displayName} />
+        </Section>
+
+        <Section
+          title="Appearance"
+          description="Light, dark, or follow your device. Shift+D switches between light and dark anywhere on the site."
+          themeControl
+        >
+          <ThemePicker value={settings.theme} />
         </Section>
 
         <Section
@@ -58,16 +70,50 @@ export default function SettingsPage() {
   );
 }
 
-function Section({ title, description, children }: { title: string; description: string; children: React.ReactNode }) {
+function Section({
+  title,
+  description,
+  children,
+  themeControl,
+}: {
+  title: string;
+  description: string;
+  children: React.ReactNode;
+  themeControl?: boolean;
+}) {
   const id = useId();
   return (
-    <section aria-labelledby={id} className="card mt-5 px-5 py-5">
+    <section aria-labelledby={id} className="card mt-5 px-5 py-5" data-theme-control={themeControl || undefined}>
       <h2 id={id} className="text-[15px] font-semibold">
         {title}
       </h2>
-      <p className="mt-1 text-sm text-stone-500">{description}</p>
+      <p className="mt-1 text-sm text-muted">{description}</p>
       <div className="mt-4">{children}</div>
     </section>
+  );
+}
+
+/** Light / Dark / System as a radio group (arrow keys move between them). */
+function ThemePicker({ value }: { value: ThemeSetting }) {
+  const name = useId();
+  return (
+    <fieldset>
+      <legend className="sr-only">Theme</legend>
+      <div className="grid grid-cols-3 gap-2 sm:max-w-md">
+        {THEME_OPTIONS.map(({ id, label, icon: Icon }) => (
+          <label
+            key={id}
+            className={`flex cursor-pointer flex-col items-center gap-1.5 rounded-xl border px-3 py-3 text-sm transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-focus has-[:focus-visible]:ring-offset-2 has-[:focus-visible]:ring-offset-card ${
+              value === id ? 'border-primary bg-subtle font-medium text-primary' : 'border-line text-secondary hover:border-line-strong hover:text-primary'
+            }`}
+          >
+            <input type="radio" name={name} value={id} checked={value === id} onChange={() => setThemeSetting(id)} className="sr-only" />
+            <Icon size={18} aria-hidden />
+            {label}
+          </label>
+        ))}
+      </div>
+    </fieldset>
   );
 }
 
@@ -75,7 +121,7 @@ function NameField({ value }: { value: string }) {
   const id = useId();
   return (
     <div>
-      <label htmlFor={id} className="block text-sm font-medium text-stone-700">
+      <label htmlFor={id} className="block text-sm font-medium text-body">
         Display name
       </label>
       <input
@@ -86,9 +132,9 @@ function NameField({ value }: { value: string }) {
         autoComplete="name"
         placeholder="e.g. Sam Rivera"
         onChange={(e) => setDisplayName(e.target.value)}
-        className="mt-1.5 h-10 w-full max-w-sm rounded-lg border border-line bg-white px-3 text-sm placeholder:text-stone-400"
+        className="mt-1.5 h-10 w-full max-w-sm rounded-lg border border-input bg-card px-3 text-sm placeholder:text-faint"
       />
-      <p className="mt-1.5 text-xs text-stone-500">Saved as you type.</p>
+      <p className="mt-1.5 text-xs text-muted">Saved as you type.</p>
     </div>
   );
 }
@@ -131,14 +177,14 @@ function AccountRow({
               href={p.profileUrl(account.username)}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex max-w-full items-center gap-1 text-sm text-stone-600 hover:text-ink"
+              className="inline-flex max-w-full items-center gap-1 text-sm text-secondary hover:text-primary"
             >
               <span className="truncate">@{account.username}</span>
               <ExternalLink size={12} aria-hidden className="shrink-0" />
               <span className="sr-only">(opens {p.name} in a new tab)</span>
             </a>
           ) : (
-            <p className="text-sm text-stone-500">Not connected</p>
+            <p className="text-sm text-muted">Not connected</p>
           )}
         </div>
         <div className="flex gap-2">
@@ -147,7 +193,7 @@ function AccountRow({
               <button type="button" className={btn} onClick={() => setOpen(true)}>
                 <Pencil size={14} aria-hidden /> Edit <span className="sr-only">{p.name} username</span>
               </button>
-              <button type="button" className={`${btn} text-rose-700 hover:border-rose-200 hover:text-rose-800`} onClick={disconnect}>
+              <button type="button" className={dangerBtn} onClick={disconnect}>
                 <Unlink size={14} aria-hidden /> Disconnect <span className="sr-only">{p.name}</span>
               </button>
             </>
@@ -205,7 +251,7 @@ function ProgressSection() {
         <button type="button" className={btn} onClick={() => fileInput.current?.click()}>
           <Upload size={14} aria-hidden /> Import from JSON…
         </button>
-        <button type="button" className={`${btn} text-rose-700 hover:border-rose-200 hover:text-rose-800`} onClick={reset}>
+        <button type="button" className={dangerBtn} onClick={reset}>
           <RotateCcw size={14} aria-hidden /> Reset progress…
         </button>
       </div>

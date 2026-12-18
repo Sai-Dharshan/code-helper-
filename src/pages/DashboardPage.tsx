@@ -59,12 +59,12 @@ export default function DashboardPage() {
           <h1 className="text-2xl font-semibold tracking-tight">
             {name ? `Hey, ${name}` : 'Hey there'} <span aria-hidden>👋</span>
           </h1>
-          <p className="mt-1 text-sm text-stone-500">
+          <p className="mt-1 text-sm text-muted">
             Here's where your practice stands today.
             {!name && (
               <>
                 {' '}
-                <Link to="/settings" className="text-teal-700 underline underline-offset-2 hover:text-teal-800">
+                <Link to="/settings" className="text-teal-700 dark:text-teal-300 underline underline-offset-2 hover:text-teal-800 dark:hover:text-teal-200">
                   Add your name
                 </Link>
               </>
@@ -103,14 +103,14 @@ export default function DashboardPage() {
             <h2 id="perf-heading" className="text-[15px] font-semibold">
               Performance Overview
             </h2>
-            {noData && <span className="text-xs text-stone-500">No data yet</span>}
+            {noData && <span className="text-xs text-muted">No data yet</span>}
           </div>
           <ErrorBoundary compact what="the chart">
-            <Suspense fallback={<div className="mt-3 h-[300px] animate-pulse rounded-xl bg-stone-50" aria-busy="true" />}>
+            <Suspense fallback={<div className="mt-3 h-[300px] animate-pulse rounded-xl bg-subtle" aria-busy="true" />}>
               <PerformanceChart performance={performance} />
             </Suspense>
           </ErrorBoundary>
-          <p className="mt-3 rounded-lg bg-stone-50 px-3 py-2 text-center text-xs text-stone-600">
+          <p className="mt-3 rounded-lg bg-subtle px-3 py-2 text-center text-xs text-secondary">
             {noData
               ? connected
                 ? 'Scores appear once your stats load.'
@@ -124,9 +124,9 @@ export default function DashboardPage() {
 }
 
 const TONES = {
-  amber: 'bg-amber-50 text-amber-600',
-  orange: 'bg-orange-50 text-orange-600',
-  teal: 'bg-teal-50 text-teal-700',
+  amber: 'bg-amber-50 dark:bg-amber-500/10 text-amber-600 dark:text-amber-300',
+  orange: 'bg-orange-50 dark:bg-orange-500/10 text-orange-600 dark:text-orange-300',
+  teal: 'bg-teal-50 dark:bg-teal-500/10 text-teal-700 dark:text-teal-300',
 } as const;
 
 function StatPill({
@@ -149,7 +149,7 @@ function StatPill({
       </span>
       <span className="max-sm:text-center">
         <span className="block font-mono text-lg font-semibold leading-none tabular-nums">{value}</span>
-        <span className="mt-1 block text-[11px] leading-none text-stone-500">{label}</span>
+        <span className="mt-1 block text-[11px] leading-none text-muted">{label}</span>
       </span>
     </li>
   );
@@ -167,32 +167,32 @@ function PracticeCard({ solved }: { solved: number }) {
         <h2 id="practice-heading" className="text-[15px] font-semibold">
           Your practice
         </h2>
-        <Link to="/problems" className="text-xs text-stone-500 hover:text-ink">
+        <Link to="/problems" className="text-xs text-muted hover:text-primary">
           All problems →
         </Link>
       </div>
 
       <div className="mt-4 flex items-baseline justify-between">
-        <span className="text-[13px] text-stone-600">Solved on {SITE_NAME}</span>
+        <span className="text-[13px] text-secondary">Solved on {SITE_NAME}</span>
         <span className="font-mono text-sm">
-          <span className="text-lg font-semibold text-ink">{solved}</span>
-          <span className="text-stone-500"> / {PROBLEMS.length}</span>
+          <span className="text-lg font-semibold text-primary">{solved}</span>
+          <span className="text-muted"> / {PROBLEMS.length}</span>
         </span>
       </div>
       <div
-        className="mt-2 h-1.5 overflow-hidden rounded-full bg-stone-100"
+        className="mt-2 h-1.5 overflow-hidden rounded-full bg-track"
         role="progressbar"
         aria-valuenow={pct}
         aria-valuemin={0}
         aria-valuemax={100}
         aria-label="Problems solved"
       >
-        <div className="h-full rounded-full bg-teal-600 transition-all" style={{ width: `${pct}%` }} />
+        <div className="h-full rounded-full bg-teal-600 dark:bg-teal-500 transition-all" style={{ width: `${pct}%` }} />
       </div>
       <div className="mt-3">
         <Link
           to={last ? `/problems/${last.slug}` : '/problems'}
-          className="group inline-flex items-center gap-1.5 text-sm text-stone-700 hover:text-ink"
+          className="group inline-flex items-center gap-1.5 text-sm text-body hover:text-primary"
         >
           {last ? (
             <>
@@ -206,8 +206,8 @@ function PracticeCard({ solved }: { solved: number }) {
       </div>
 
       <div className="mt-5 flex items-center justify-between border-t border-line pt-4">
-        <span className="text-[13px] text-stone-600">By topic</span>
-        <Link to="/topics" className="text-xs text-stone-500 hover:text-ink">
+        <span className="text-[13px] text-secondary">By topic</span>
+        <Link to="/topics" className="text-xs text-muted hover:text-primary">
           All topics →
         </Link>
       </div>
@@ -218,12 +218,12 @@ function PracticeCard({ solved }: { solved: number }) {
             <li key={topic.id}>
               <Link to={`/topics/${topic.id}`} className="group block rounded">
                 <span className="flex items-center justify-between gap-2 text-xs">
-                  <span className="truncate text-stone-700 group-hover:text-ink">{topic.label}</span>
-                  <span className="font-mono text-[10px] text-stone-500">
+                  <span className="truncate text-body group-hover:text-primary">{topic.label}</span>
+                  <span className="font-mono text-[10px] text-muted">
                     {done}/{slugs.length}
                   </span>
                 </span>
-                <span className="mt-1 block h-1 overflow-hidden rounded-full bg-stone-100">
+                <span className="mt-1 block h-1 overflow-hidden rounded-full bg-track">
                   <span
                     className="block h-full rounded-full"
                     style={{ width: `${(done / slugs.length) * 100}%`, backgroundColor: topic.color }}

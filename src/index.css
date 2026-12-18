@@ -6,19 +6,127 @@
 @tailwind utilities;
 
 @layer base {
+  /*
+   * Design tokens. Every colour in the app comes from here. Light values are
+   * exactly the colours the light theme used before dark mode existed.
+   * RGB channels so Tailwind can add alpha: bg-card/95, bg-overlay/40.
+   */
+  :root {
+    --bg-page: 250 250 249;
+    --bg-card: 255 255 255;
+    --bg-subtle: 250 250 249;
+    --bg-muted: 245 245 244;
+    --bg-track: 245 245 244;
+    --bg-track-strong: 231 229 228;
+    --bg-track-hover: 214 211 209;
+    --bg-track-active: 120 113 108;
+    --border: 231 229 228;
+    --border-strong: 214 211 209;
+    --border-stronger: 168 162 158;
+    --border-subtle: 245 245 244;
+    --border-input: 231 229 228;
+    --text-primary: 17 17 17;
+    --text-strong: 41 37 36;
+    --text-body: 68 64 60;
+    --text-secondary: 87 83 78;
+    --text-muted: 120 113 108;
+    --text-faint: 168 162 158;
+    --text-ghost: 214 211 209;
+    --primary: 17 17 17;
+    --primary-fg: 255 255 255;
+    --primary-hover: 41 37 36;
+    --inverse: 17 17 17;
+    --inverse-fg: 255 255 255;
+    --inverse-muted: 214 211 209;
+    --inverse-faint: 168 162 158;
+    --focus-ring: 17 17 17;
+    --overlay: 28 25 23;
+    --success: 16 185 129;
+    --approach-1: 244 63 94;
+    --approach-2: 16 185 129;
+    --approach-3: 14 165 233;
+    --approach-4: 245 158 11;
+    --approach-5: 139 92 246;
+    --pick-from: 28 25 23;
+    --pick-to: 41 37 36;
+    --chart-grid: 231 229 228;
+    --chart-label: 41 37 36;
+    --chart-label-muted: 120 113 108;
+    --chart-stroke: 15 118 110;
+    --chart-fill: 20 184 166;
+    --scrollbar: 214 211 209;
+    --code-line-number: 168 162 158;
+    --code-inline: rgb(0 0 0 / 0.06);
+    --tint-leetcode: #FFF7ED;
+    --tint-codechef: #FAF5FF;
+    --tint-codeforces: #EFF6FF;
+  }
+  .dark {
+    --bg-page: 12 10 9;
+    --bg-card: 28 25 23;
+    --bg-subtle: 41 37 36;
+    --bg-muted: 41 37 36;
+    --bg-track: 68 64 60;
+    --bg-track-strong: 68 64 60;
+    --bg-track-hover: 87 83 78;
+    --bg-track-active: 168 162 158;
+    --border: 46 42 39;
+    --border-strong: 68 64 60;
+    --border-stronger: 87 83 78;
+    --border-subtle: 41 37 36;
+    --border-input: 120 113 108;
+    --text-primary: 245 245 244;
+    --text-strong: 245 245 244;
+    --text-body: 231 229 228;
+    --text-secondary: 214 211 209;
+    --text-muted: 168 162 158;
+    --text-faint: 150 143 138;
+    --text-ghost: 87 83 78;
+    --primary: 250 250 249;
+    --primary-fg: 17 17 17;
+    --primary-hover: 231 229 228;
+    --inverse: 41 37 36;
+    --inverse-fg: 245 245 244;
+    --inverse-muted: 214 211 209;
+    --inverse-faint: 168 162 158;
+    --focus-ring: 250 250 249;
+    --overlay: 0 0 0;
+    --success: 52 211 153;
+    --approach-1: 251 113 133;
+    --approach-2: 52 211 153;
+    --approach-3: 56 189 248;
+    --approach-4: 251 191 36;
+    --approach-5: 167 139 250;
+    --pick-from: 41 37 36;
+    --pick-to: 28 25 23;
+    --chart-grid: 68 64 60;
+    --chart-label: 214 211 209;
+    --chart-label-muted: 168 162 158;
+    --chart-stroke: 45 212 191;
+    --chart-fill: 45 212 191;
+    --scrollbar: 68 64 60;
+    --code-line-number: 120 113 108;
+    --code-inline: rgb(255 255 255 / 0.08);
+    --tint-leetcode: rgb(249 115 22 / 0.14);
+    --tint-codechef: rgb(168 85 247 / 0.16);
+    --tint-codeforces: rgb(59 130 246 / 0.16);
+  }
+}
+
+@layer base {
   html {
     -webkit-tap-highlight-color: transparent;
   }
   body {
-    @apply bg-page text-ink;
+    @apply bg-page text-primary;
     font-feature-settings: 'cv11', 'ss01';
   }
   :focus-visible {
-    @apply outline-none ring-2 ring-ink ring-offset-2 ring-offset-page;
+    @apply outline-none ring-2 ring-focus ring-offset-2 ring-offset-page;
   }
   input:focus-visible,
   select:focus-visible {
-    @apply border-stone-400 ring-2 ring-stone-200 ring-offset-0;
+    @apply border-line-stronger ring-2 ring-line ring-offset-0;
   }
   /* code should show the characters people type, not ligatures (<= stays <=) */
   code,
@@ -32,18 +140,40 @@
 
 @layer components {
   .card {
-    @apply rounded-xl border border-line bg-white shadow-card;
+    @apply rounded-xl border border-line bg-card shadow-card;
   }
   .eyebrow {
-    @apply text-xs uppercase tracking-eyebrow text-stone-500;
+    @apply text-xs uppercase tracking-eyebrow text-muted;
   }
   .kbd {
-    @apply inline-flex h-5 min-w-5 items-center justify-center rounded border border-line bg-white px-1 font-mono text-[10px] text-stone-500;
+    @apply inline-flex h-5 min-w-5 items-center justify-center rounded border border-line bg-card px-1 font-mono text-[10px] text-muted;
   }
   .scrollbar-thin {
     scrollbar-width: thin;
-    scrollbar-color: #d6d3d1 transparent;
+    scrollbar-color: rgb(var(--scrollbar)) transparent;
   }
+}
+
+/* Theme switch: colours fade for ~150 ms (never on first load; off under reduced motion, see themeMode.ts) */
+html.theme-transition,
+html.theme-transition *,
+html.theme-transition *::before,
+html.theme-transition *::after {
+  transition-property: color, background-color, border-color, outline-color, text-decoration-color, fill, stroke, box-shadow !important;
+  transition-duration: 150ms !important;
+  transition-timing-function: ease-out !important;
+  transition-delay: 0s !important;
+}
+
+/* Dark text selection (light keeps the browser default) */
+.dark ::selection {
+  background-color: rgb(45 212 191 / 0.3);
+}
+
+/* Shiki dual themes: light colours are inline; dark ones come from --shiki-dark */
+.dark .shiki-host .shiki,
+.dark .shiki-host .shiki span {
+  color: var(--shiki-dark) !important;
 }
 
 /* Respect "reduce motion": no slide-ins, spinners or pulsing placeholders */
@@ -75,6 +205,6 @@
   width: 2rem;
   margin-right: 1rem;
   text-align: right;
-  color: #a8a29e;
+  color: rgb(var(--code-line-number));
   user-select: none;
 }

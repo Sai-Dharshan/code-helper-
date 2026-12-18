@@ -27,7 +27,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
         {toast && (
           <div
             key={toast.id}
-            className="flex animate-toast-in items-center gap-2 rounded-full bg-ink px-4 py-2.5 text-sm text-white shadow-lg"
+            className="flex animate-toast-in items-center gap-2 rounded-full bg-inverse px-4 py-2.5 text-sm text-inverse shadow-lg dark:ring-1 dark:ring-line-strong"
           >
             <Check size={15} className="text-emerald-400" aria-hidden />
             {toast.message}

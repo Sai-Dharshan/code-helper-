@@ -79,13 +79,13 @@ function Dialog({ id, onClose, initialUsername }: { id: PlatformId; onClose: () 
 
   return (
     <div className="fixed inset-0 z-[60] flex items-end justify-center p-0 sm:items-center sm:p-4">
-      <div className="absolute inset-0 animate-fade-in bg-stone-900/40" onClick={onClose} aria-hidden />
+      <div className="absolute inset-0 animate-fade-in bg-overlay/40 dark:bg-overlay/60" onClick={onClose} aria-hidden />
       <div
         ref={panel}
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
-        className="relative w-full max-w-md animate-fade-in rounded-t-2xl border border-line bg-white shadow-xl sm:rounded-2xl"
+        className="relative w-full max-w-md animate-fade-in rounded-t-2xl border border-line bg-card shadow-xl sm:rounded-2xl"
       >
         <div className="flex items-center gap-3 border-b border-line px-5 py-4">
           <PlatformIcon id={id} size="sm" />
@@ -95,7 +95,7 @@ function Dialog({ id, onClose, initialUsername }: { id: PlatformId; onClose: () 
           <button
             type="button"
             onClick={onClose}
-            className="ml-auto inline-flex h-8 w-8 items-center justify-center rounded-md text-stone-500 hover:bg-stone-100 hover:text-ink"
+            className="ml-auto inline-flex h-8 w-8 items-center justify-center rounded-md text-muted hover:bg-muted hover:text-primary"
             aria-label="Close"
           >
             <X size={17} aria-hidden />
@@ -103,7 +103,7 @@ function Dialog({ id, onClose, initialUsername }: { id: PlatformId; onClose: () 
         </div>
 
         <form onSubmit={onSubmit} noValidate className="px-5 py-4">
-          <label htmlFor={`${titleId}-input`} className="block text-sm font-medium text-stone-700">
+          <label htmlFor={`${titleId}-input`} className="block text-sm font-medium text-body">
             Your public {p.name} username
           </label>
           <div className="mt-1.5 flex gap-2">
@@ -119,30 +119,30 @@ function Dialog({ id, onClose, initialUsername }: { id: PlatformId; onClose: () 
               aria-invalid={showInvalid}
               aria-describedby={hintId}
               placeholder="username"
-              className={`h-10 min-w-0 flex-1 rounded-lg border bg-white px-3 font-mono text-sm placeholder:text-stone-400 ${showInvalid ? 'border-rose-300' : 'border-line'}`}
+              className={`h-10 min-w-0 flex-1 rounded-lg border bg-card px-3 font-mono text-sm placeholder:text-faint ${showInvalid ? 'border-rose-300 dark:border-rose-500/40' : 'border-input'}`}
             />
             <button
               type="button"
               onClick={runCheck}
               disabled={!valid || current?.status === 'checking'}
-              className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-lg border border-line bg-white px-3 text-sm font-medium text-stone-700 transition-colors hover:border-stone-300 hover:text-ink disabled:cursor-not-allowed disabled:opacity-50"
+              className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-lg border border-line bg-card px-3 text-sm font-medium text-body transition-colors hover:border-line-strong hover:text-primary disabled:cursor-not-allowed disabled:opacity-50"
             >
               <Search size={14} aria-hidden /> {current?.status === 'checking' ? 'Checking…' : 'Check'}
             </button>
           </div>
-          <p id={hintId} className={`mt-1.5 text-xs ${showInvalid ? 'text-rose-700' : 'text-stone-500'}`}>
+          <p id={hintId} className={`mt-1.5 text-xs ${showInvalid ? 'text-rose-700 dark:text-rose-300' : 'text-muted'}`}>
             {showInvalid ? `That doesn't look like a ${p.name} username. Use ${p.usernameHint}.` : `${p.usernameHint}. No password needed.`}
           </p>
 
           <div className="mt-4 min-h-[112px]" aria-live="polite">
             {current?.status === 'checking' && (
-              <div className="rounded-xl border border-stone-100 bg-stone-50">
+              <div className="rounded-xl border border-line-subtle bg-subtle">
                 <StatsPanel loading />
               </div>
             )}
             {current?.status === 'ok' && <Preview profile={current.profile} />}
             {current?.status === 'error' && (
-              <div className="rounded-xl border border-rose-100 bg-rose-50 px-4 py-3 text-sm text-rose-800" role="alert">
+              <div className="rounded-xl border border-rose-100 dark:border-rose-500/20 bg-rose-50 dark:bg-rose-500/10 px-4 py-3 text-sm text-rose-800 dark:text-rose-300" role="alert">
                 {notFound ? (
                   <>
                     No {p.name} user called <span className="font-mono">{username}</span>. Check the spelling.
@@ -153,8 +153,8 @@ function Dialog({ id, onClose, initialUsername }: { id: PlatformId; onClose: () 
               </div>
             )}
             {!current && (
-              <p className="rounded-xl border border-dashed border-line px-4 py-3 text-sm text-stone-500">
-                Press <span className="font-medium text-stone-700">Check</span> to preview your {p.statsBlurb} before saving.
+              <p className="rounded-xl border border-dashed border-line px-4 py-3 text-sm text-muted">
+                Press <span className="font-medium text-body">Check</span> to preview your {p.statsBlurb} before saving.
               </p>
             )}
           </div>
@@ -163,7 +163,7 @@ function Dialog({ id, onClose, initialUsername }: { id: PlatformId; onClose: () 
             <button
               type="button"
               onClick={onClose}
-              className="inline-flex h-9 items-center rounded-lg border border-line bg-white px-3.5 text-sm text-stone-700 hover:border-stone-300 hover:text-ink"
+              className="inline-flex h-9 items-center rounded-lg border border-line bg-card px-3.5 text-sm text-body hover:border-line-strong hover:text-primary"
             >
               Cancel
             </button>
@@ -171,7 +171,7 @@ function Dialog({ id, onClose, initialUsername }: { id: PlatformId; onClose: () 
               type="button"
               onClick={save}
               disabled={!canSave}
-              className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-ink px-3.5 text-sm font-medium text-white transition-colors hover:bg-stone-800 disabled:cursor-not-allowed disabled:opacity-40"
+              className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-primary px-3.5 text-sm font-medium text-primary-fg transition-colors hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-40"
             >
               <Check size={14} aria-hidden /> {saveLabel}
             </button>
@@ -185,10 +185,10 @@ function Dialog({ id, onClose, initialUsername }: { id: PlatformId; onClose: () 
 function Preview({ profile }: { profile: PlatformProfile }) {
   const sub = subtitle(profile);
   return (
-    <div className="rounded-xl border border-emerald-100 bg-stone-50">
+    <div className="rounded-xl border border-emerald-100 dark:border-emerald-500/20 bg-subtle">
       <div className="flex items-center justify-between gap-3 px-4 pt-3">
         <span className="min-w-0 truncate text-sm font-medium">@{profile.username}</span>
-        <span className="inline-flex shrink-0 items-center gap-1 text-xs font-medium text-emerald-700">
+        <span className="inline-flex shrink-0 items-center gap-1 text-xs font-medium text-emerald-700 dark:text-emerald-300">
           <Check size={13} aria-hidden /> Found
         </span>
       </div>

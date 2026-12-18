@@ -1,9 +1,12 @@
 import { ChevronRight, PanelLeft } from 'lucide-react';
 import { createContext, Fragment, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Link, Outlet, useLocation } from 'react-router-dom';
+import { useHotkeys } from '../../hooks/useHotkeys';
 import { setSidebarCollapsed, useSettings } from '../../lib/settings';
+import { toggleTheme } from '../../lib/themeMode';
 import { ErrorBoundary } from '../ErrorBoundary';
 import { MobileSidebar, Sidebar } from './Sidebar';
+import { ThemeToggle } from './ThemeToggle';
 
 /* The sidebar is a column from md up; below that it is a slide-over. */
 const DESKTOP = '(min-width: 768px)';
@@ -23,6 +26,9 @@ export function AppShell() {
   const { pathname } = useLocation();
 
   useEffect(() => setMobileOpen(false), [pathname]);
+
+  // Shift+D flips light/dark anywhere (ignored while typing; no other shortcut uses D)
+  useHotkeys({ D: (e) => e.shiftKey && toggleTheme() });
 
   const toggle = useCallback(() => {
     if (window.matchMedia(DESKTOP).matches) setSidebarCollapsed(!sidebarCollapsed);
@@ -61,12 +67,12 @@ export function ShellTopBar({ crumbs, after, children }: { crumbs: Crumb[]; afte
   const desktop = typeof window !== 'undefined' && window.matchMedia(DESKTOP).matches;
 
   return (
-    <header className="sticky top-0 z-30 border-b border-line bg-white/95 backdrop-blur">
+    <header className="sticky top-0 z-30 border-b border-line bg-card/95 backdrop-blur">
       <div className="flex h-14 items-center gap-2 px-3 sm:gap-3 sm:px-5">
         <button
           type="button"
           onClick={toggle}
-          className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-stone-500 transition-colors hover:bg-stone-100 hover:text-ink"
+          className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-muted transition-colors hover:bg-muted hover:text-primary"
           aria-label="Toggle sidebar"
           aria-expanded={desktop ? !collapsed : mobileOpen}
           title="Toggle sidebar"
@@ -82,20 +88,20 @@ export function ShellTopBar({ crumbs, after, children }: { crumbs: Crumb[]; afte
               return (
                 <Fragment key={`${c.label}-${i}`}>
                   {i > 0 && (
-                    <li aria-hidden className="shrink-0 text-stone-400 max-sm:hidden">
+                    <li aria-hidden className="shrink-0 text-faint max-sm:hidden">
                       <ChevronRight size={14} />
                     </li>
                   )}
                   <li className={last ? 'min-w-0' : 'shrink-0 max-sm:hidden'}>
                     {last || !c.to ? (
                       <span
-                        className={`block truncate ${last ? 'font-medium text-ink' : 'text-stone-500'}`}
+                        className={`block truncate ${last ? 'font-medium text-primary' : 'text-muted'}`}
                         aria-current={last ? 'page' : undefined}
                       >
                         {c.label}
                       </span>
                     ) : (
-                      <Link to={c.to} className="text-stone-500 transition-colors hover:text-ink">
+                      <Link to={c.to} className="text-muted transition-colors hover:text-primary">
                         {c.label}
                       </Link>
                     )}
@@ -107,7 +113,11 @@ export function ShellTopBar({ crumbs, after, children }: { crumbs: Crumb[]; afte
           {after}
         </nav>
 
-        {children && <div className="ml-auto flex shrink-0 items-center gap-1 sm:gap-1.5">{children}</div>}
+        <div className="ml-auto flex shrink-0 items-center gap-1 sm:gap-1.5">
+          {children}
+          {/* busy bars (the problem page) keep their title on phones; the menu has the switch there */}
+          <ThemeToggle divider={!!children} className={children ? 'max-sm:hidden' : ''} />
+        </div>
       </div>
     </header>
   );

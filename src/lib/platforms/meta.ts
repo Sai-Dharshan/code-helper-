@@ -4,7 +4,7 @@ export type PlatformId = 'leetcode' | 'codechef' | 'codeforces';
 export interface PlatformMeta {
   id: PlatformId;
   name: string;
-  /** Accent for the card's top border and icon tint. */
+  /** Brand accent: the card's top border and icon colour (same in both themes). */
   color: string;
   tint: string;
   profileUrl: (username: string) => string;
@@ -22,7 +22,7 @@ export const PLATFORMS: Record<PlatformId, PlatformMeta> = {
     id: 'leetcode',
     name: 'LeetCode',
     color: '#F97316',
-    tint: '#FFF7ED',
+    tint: 'var(--tint-leetcode)',
     profileUrl: (u) => `https://leetcode.com/u/${encodeURIComponent(u)}/`,
     usernamePattern: /^[A-Za-z0-9_-]{1,30}$/,
     usernameHint: '1–30 letters, digits, "_" or "-"',
@@ -33,7 +33,7 @@ export const PLATFORMS: Record<PlatformId, PlatformMeta> = {
     id: 'codechef',
     name: 'CodeChef',
     color: '#A855F7',
-    tint: '#FAF5FF',
+    tint: 'var(--tint-codechef)',
     profileUrl: (u) => `https://www.codechef.com/users/${encodeURIComponent(u)}`,
     usernamePattern: /^[A-Za-z0-9_]{1,20}$/,
     usernameHint: '1–20 letters, digits or "_"',
@@ -44,7 +44,7 @@ export const PLATFORMS: Record<PlatformId, PlatformMeta> = {
     id: 'codeforces',
     name: 'Codeforces',
     color: '#3B82F6',
-    tint: '#EFF6FF',
+    tint: 'var(--tint-codeforces)',
     profileUrl: (u) => `https://codeforces.com/profile/${encodeURIComponent(u)}`,
     usernamePattern: /^[A-Za-z0-9_.-]{3,24}$/,
     usernameHint: '3–24 letters, digits, "_", "." or "-"',
